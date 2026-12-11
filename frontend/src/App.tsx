@@ -1,64 +1,162 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { DashboardLayout } from './layouts/DashboardLayout';
-import { MainLayout } from './layouts/MainLayout';
-import { ThemeProvider } from './lib/theme';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { CheckStatusPage } from './pages/CheckStatusPage';
-import { EmergencyInfoPage } from './pages/EmergencyInfoPage';
-import { FindHelpPage } from './pages/FindHelpPage';
+import React, { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
+import { AppStateProvider, useAppState } from './context/AppStateContext';
+import { Layout } from './components/Layout';
 import { HomePage } from './pages/HomePage';
+import { FindHelpPage } from './pages/FindHelpPage';
+import { OrganizationDetailPage } from './pages/OrganizationDetailPage';
 import { NeedHelpPage } from './pages/NeedHelpPage';
-import { OrgDashboardPage } from './pages/OrgDashboardPage';
-import { OrganizationApplyPage } from './pages/OrganizationApplyPage';
-import { QuestionsPage } from './pages/QuestionsPage';
-import { StaffLoginPage } from './pages/StaffLoginPage';
+import { FollowUpPage } from './pages/FollowUpPage';
+import { AskQuestionPage } from './pages/AskQuestionPage';
+import { ShareStoryPage } from './pages/ShareStoryPage';
 import { StoriesPage } from './pages/StoriesPage';
-import { ProtectedRoute } from './routes/ProtectedRoute';
+import { AboutPage } from './pages/AboutPage';
+import { PrivacySafetyPage } from './pages/PrivacySafetyPage';
+import { HowItWorksPage } from './pages/HowItWorksPage';
+import { FaqPage } from './pages/FaqPage';
+import { EmergencyPage } from './pages/EmergencyPage';
+import { LoginPage } from './pages/LoginPage';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 30_000,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
-
-export function App() {
-  return (
-    <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<MainLayout />}>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/find-help" element={<FindHelpPage />} />
-              <Route path="/need-help" element={<NeedHelpPage />} />
-              <Route path="/check-status" element={<CheckStatusPage />} />
-              <Route path="/stories" element={<StoriesPage />} />
-              <Route path="/questions" element={<QuestionsPage />} />
-              <Route path="/organizations/apply" element={<OrganizationApplyPage />} />
-              <Route path="/emergency" element={<EmergencyInfoPage />} />
-              <Route path="/staff/login" element={<StaffLoginPage />} />
-            </Route>
-
-            <Route element={<ProtectedRoute allowedRoles={['admin', 'org_admin', 'volunteer']} />}>
-              <Route element={<DashboardLayout />}>
-                <Route path="/org" element={<OrgDashboardPage />} />
-              </Route>
-            </Route>
-
-            <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
-              <Route element={<DashboardLayout />}>
-                <Route path="/admin" element={<AdminDashboardPage />} />
-              </Route>
-            </Route>
-          </Routes>
-        </BrowserRouter>
-      </QueryClientProvider>
-    </ThemeProvider>
-  );
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 }
 
-export default App;
+const ProtectedFollowUpRoute: React.FC = () => {
+  const { isAuthenticated } = useAppState();
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: '/follow-up' }} replace />;
+  }
+  return <FollowUpPage />;
+};
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <AppStateProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Layout>
+                  <HomePage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/login"
+              element={
+                <Layout>
+                  <LoginPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/find-help"
+              element={
+                <Layout>
+                  <FindHelpPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/find-help/:id"
+              element={
+                <Layout>
+                  <OrganizationDetailPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/need-help"
+              element={
+                <Layout>
+                  <NeedHelpPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/follow-up"
+              element={
+                <Layout>
+                  <ProtectedFollowUpRoute />
+                </Layout>
+              }
+            />
+            <Route
+              path="/ask-question"
+              element={
+                <Layout>
+                  <AskQuestionPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/share-story"
+              element={
+                <Layout>
+                  <ShareStoryPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/stories"
+              element={
+                <Layout>
+                  <StoriesPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/about"
+              element={
+                <Layout>
+                  <AboutPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/privacy-safety"
+              element={
+                <Layout>
+                  <PrivacySafetyPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/how-it-works"
+              element={
+                <Layout>
+                  <HowItWorksPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/faq"
+              element={
+                <Layout>
+                  <FaqPage />
+                </Layout>
+              }
+            />
+            <Route
+              path="/emergency"
+              element={
+                <Layout>
+                  <EmergencyPage />
+                </Layout>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AppStateProvider>
+    </MotionConfig>
+  );
+}

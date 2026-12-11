@@ -19,11 +19,12 @@ export interface IRequestUpdate {
 }
 
 export interface ISupportRequest extends Document {
+  userId?: Types.ObjectId;
   referenceCodeHash: string;
   supportType: string;
   message: string;
   audioUrl?: string;
-  contactDetails?: string; // AES-256-GCM encrypted string when provided
+  contactDetails?: string;
   safeContactTime?: string;
   consentToShare: boolean;
   organizationId?: Types.ObjectId;
@@ -46,6 +47,11 @@ const requestUpdateSchema = new Schema<IRequestUpdate>(
 
 const supportRequestSchema = new Schema<ISupportRequest>(
   {
+    userId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      index: true,
+    },
     referenceCodeHash: { type: String, required: true, unique: true },
     supportType: { type: String, required: true, trim: true, maxlength: 80 },
     message: { type: String, required: true, trim: true, maxlength: 4000 },
@@ -62,9 +68,7 @@ const supportRequestSchema = new Schema<ISupportRequest>(
     },
     updates: { type: [requestUpdateSchema], default: [] },
   },
-  {
-    timestamps: true,
-  },
+  { timestamps: true },
 );
 
 supportRequestSchema.index({ status: 1, organizationId: 1 });

@@ -1,21 +1,38 @@
 <!doctype html>
-<html lang="am">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#6D28D9" />
-    <meta name="referrer" content="no-referrer" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>Her Voice (ድምጽዋ) — Safe, Private Support Directory & Guidance</title>
+    <meta
+      name="description"
+      content="Her Voice (ድምጽዋ) is a multilingual, privacy-first platform helping girls and women in rural Ethiopia find support, ask questions anonymously, and follow up safely."
+    />
+    <meta property="og:title" content="Her Voice (ድምጽዋ) — Your Voice Matters" />
+    <meta
+      property="og:description"
+      content="Find verified support services, ask questions anonymously, and request help safely with your consent."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <!-- Discreet neutral tab title for user safety -->
-    <title>Community Info &amp; Notes</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('her_voice_theme_v1');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body>
+  <body class="bg-[#F4EFF8] text-[#30243C] dark:bg-[#17121F] dark:text-[#F8F5FA] antialiased selection:bg-[#563477] selection:text-white transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

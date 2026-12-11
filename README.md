@@ -38,6 +38,7 @@ cp frontend/.env.example frontend/.env
 ```
 
 Key `backend/.env` variables:
+
 - `MONGODB_URI`: Local Docker URI (`mongodb://localhost:27017/her_voice`) or your MongoDB Atlas URI (`mongodb+srv://...`)
 - `CORS_ORIGINS`: Comma-separated frontend origins (default `http://localhost:5173`)
 - `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET`: Strong random secrets (16+ characters)
@@ -57,7 +58,7 @@ docker compose up -d
 - MongoDB: `localhost:27017`
 - Mongo Express: `http://localhost:8081`
 
-*(Skip this step if you configured `MONGODB_URI` to point to a MongoDB Atlas cluster.)*
+_(Skip this step if you configured `MONGODB_URI` to point to a MongoDB Atlas cluster.)_
 
 ### 2. Seed Sample Data
 
@@ -66,6 +67,7 @@ npm run seed
 ```
 
 Seeds:
+
 - 1 platform admin (`admin@hervoice.local` / `AdminPass123!`)
 - 2 verified sample organizations (Bahir Dar & Adama)
 - 1 organization admin (`orgadmin@tanacenter.example.org` / `OrgAdminPass123!`)
@@ -113,16 +115,32 @@ Or open `http://localhost:5173` in a browser.
 
 ---
 
+## Deploying on Vercel
+
+The root `vercel.json` configures two services: `backend` (Express, rooted at
+`backend/`) and `frontend` (Vite, rooted at `frontend/`). Requests to `/api` and
+`/api/*` go to the backend; all other paths go to the frontend. The frontend
+uses the same-origin `/api` path, so no service binding is needed.
+
+Configure these environment variables for the backend in Vercel before
+deploying: `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`,
+`CONTACT_ENCRYPTION_KEY`, and `TOKEN_HASH_PEPPER`. Use production values, not
+the development defaults. Set `CORS_ORIGINS` to the deployed site origin(s),
+including any preview origins that need to make API requests. Run `vercel dev`
+to develop the services together locally.
+
+---
+
 ## Useful Root Scripts
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Runs `backend` (`tsx watch`) and `frontend` (`vite`) concurrently |
-| `npm run build` | Type-checks and builds `backend` (`dist/`) and `frontend` (`dist/`) |
-| `npm run lint` | Runs ESLint across all workspaces |
-| `npm run format:check` | Checks Prettier formatting |
-| `npm test` | Runs Vitest unit tests |
-| `npm run seed` | Seeds initial admin, verified organizations, org_admin, and sample questions |
+| Command                | Purpose                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`          | Runs `backend` (`tsx watch`) and `frontend` (`vite`) concurrently            |
+| `npm run build`        | Type-checks and builds `backend` (`dist/`) and `frontend` (`dist/`)          |
+| `npm run lint`         | Runs ESLint across all workspaces                                            |
+| `npm run format:check` | Checks Prettier formatting                                                   |
+| `npm test`             | Runs Vitest unit tests                                                       |
+| `npm run seed`         | Seeds initial admin, verified organizations, org_admin, and sample questions |
 
 ---
 
@@ -166,6 +184,7 @@ Dimsua/
 ## Git Branching & Commit Convention
 
 ### Branches
+
 - `main`: Production-ready, protected branch
 - `dev`: Integration branch for completed features
 - `feature/<short-kebab-name>`: Feature work branched from `dev` (e.g., `feature/audio-recording`, `feature/geo-map-view`)
@@ -180,6 +199,7 @@ Dimsua/
 Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `style`, `ci`.
 
 Examples:
+
 - `feat(requests): add audio upload validation`
 - `fix(auth): clear refresh cookie on expired session`
 - `test(requests): verify consentToShare referral guard`

@@ -1,0 +1,6 @@
+{
+  "name": "Her Voice (ድምጽዋ)",
+  "description": "A multilingual, privacy-first support platform helping girls and women in rural Ethiopia find support, ask questions anonymously, and follow up safely.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": []
+}
