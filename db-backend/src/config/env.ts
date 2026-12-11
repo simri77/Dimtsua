@@ -55,8 +55,8 @@ const envSchema = z.object({
         .min(16, 'Must be at least 16 characters'),
   ADMIN_JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   ADMIN_JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
-  SEED_ADMIN_EMAIL: z.string().email().optional(),
-  SEED_ADMIN_PASSWORD: z.string().min(8).optional(),
+  SEED_ADMIN_EMAIL: z.string().trim().email().optional(),
+  SEED_ADMIN_PASSWORD: z.string().trim().min(8).optional(),
   ORG_RECHECK_DAYS: z.coerce.number().int().min(1).default(90),
   TOKEN_HASH_PEPPER: isTestEnv
     ? z.string().min(8).default('test-pepper-min-8')

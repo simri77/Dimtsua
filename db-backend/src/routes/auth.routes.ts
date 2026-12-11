@@ -20,7 +20,7 @@ const router = Router();
 
 // Validation schemas
 const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.string().trim().toLowerCase().email('Invalid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 
@@ -37,7 +37,9 @@ router.post(
   asyncHandler(async (req, res) => {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email }).select('+passwordHash mustChangePassword');
+    // Only the hidden password field may be added here. Naming any other field
+    // turns this into an inclusion projection and drops role, isActive, and email.
+    const user = await User.findOne({ email }).select('+passwordHash');
     if (!user) {
       sendError(res, 401, 'INVALID_CREDENTIALS', 'Invalid email or password');
       return;

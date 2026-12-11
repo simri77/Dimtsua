@@ -12,13 +12,13 @@ async function seed() {
     process.exit(1);
   }
 
-  const adminEmail = env.SEED_ADMIN_EMAIL ?? 'admin@hervoice.local';
-  const adminPasswordHash = await bcrypt.hash(env.SEED_ADMIN_PASSWORD ?? 'AdminPass123!', 12);
+  const adminEmail = env.SEED_ADMIN_EMAIL ?? 'admin@gmail.com';
+  const adminPasswordHash = await bcrypt.hash(env.SEED_ADMIN_PASSWORD ?? '12345678', 12);
 
   // 1. Seed or update the admin account
-  const previousAdmin = await User.findOne({ email: 'admin@hervoice.local' });
+  const previousAdmin = await User.findOne({ email: 'admin@gmail.com' });
   const configuredUser =
-    adminEmail === 'admin@hervoice.local'
+    adminEmail === 'admin@gmail.com'
       ? previousAdmin
       : await User.findOne({ email: adminEmail });
 

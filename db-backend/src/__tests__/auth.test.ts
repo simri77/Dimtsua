@@ -50,12 +50,29 @@ describe('Admin Auth', () => {
   it('should login with valid admin credentials', async () => {
     const res = await request(app)
       .post('/api/auth/login')
-      .send({ email: 'testadmin@hervoice.local', password: 'TestAdmin123!' });
+      .send({ email: 'TestAdmin@HerVoice.local', password: 'TestAdmin123!' });
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
+    expect(res.body.data.user.email).toBe('testadmin@hervoice.local');
     expect(res.body.data.user.role).toBe('admin');
     expect(res.headers['set-cookie']).toBeDefined();
+
+    const setCookie = res.headers['set-cookie'];
+    const cookies = Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : [];
+    const accessCookie = cookies.find((cookie) => cookie.startsWith('hv_admin_access='));
+    expect(accessCookie).toBeDefined();
+
+    const me = await request(app).get('/api/auth/me').set('Cookie', accessCookie!);
+    expect(me.status).toBe(200);
+    expect(me.body.data.user.role).toBe('admin');
+
+    const stats = await request(app).get('/api/stats').set('Cookie', accessCookie!);
+    expect(stats.status).toBe(200);
+    expect(stats.body.success).toBe(true);
+
+    const denied = await request(app).get('/api/stats');
+    expect(denied.status).toBe(401);
   });
 
   it('should reject login for non-admin user', async () => {
