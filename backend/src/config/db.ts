@@ -7,12 +7,13 @@ export async function connectDatabase(): Promise<boolean> {
     await mongoose.connect(env.MONGODB_URI, {
       serverSelectionTimeoutMS: 5000,
     });
-    logger.info('Connected to MongoDB');
+    logger.info('MongoDB connected');
     return true;
   } catch (error) {
+    const reason = error instanceof Error ? error.message : 'Unknown database connection error';
     logger.warn(
-      { err: error instanceof Error ? error.message : 'Unknown DB connection error' },
-      'MongoDB connection failed; API running in degraded mode until DB is reachable',
+      { reason },
+      `MongoDB connection failed (${reason}). Check that MongoDB is running (docker compose up -d) or verify MONGODB_URI in backend/.env.`,
     );
     return false;
   }

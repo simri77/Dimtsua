@@ -236,7 +236,7 @@ export const CinematicHeroBackdrop: React.FC<{
   const shouldReduceMotion = Boolean(prefersReducedMotion || lowBandwidthMode);
 
   const [currentIndex, setCurrentIndex] = useState(0);
-
+  const [loadedSrcs, setLoadedSrcs] = useState<Record<string, boolean>>({});
   const [failedSrcs, setFailedSrcs] = useState<Record<string, boolean>>({});
   const [isMobileViewport, setIsMobileViewport] = useState(false);
 
@@ -274,7 +274,11 @@ export const CinematicHeroBackdrop: React.FC<{
       if (idx === 0) {
         preloader.fetchPriority = 'high';
       }
-
+      preloader.onload = () => {
+        if (!cancelled) {
+          setLoadedSrcs((prev) => ({ ...prev, [slide.src]: true }));
+        }
+      };
       preloader.onerror = () => {
         if (!cancelled) {
           setFailedSrcs((prev) => ({ ...prev, [slide.src]: true }));
@@ -366,7 +370,7 @@ export const CinematicHeroBackdrop: React.FC<{
                       decoding="async"
                       fetchPriority={idx === 0 ? 'high' : 'low'}
                       referrerPolicy="no-referrer"
-
+                      onLoad={() => setLoadedSrcs((prev) => ({ ...prev, [slide.src]: true }))}
                       onError={() => setFailedSrcs((prev) => ({ ...prev, [slide.src]: true }))}
                       className={`w-full h-full object-cover ${
                         slide.objectPosition || 'object-[60%_24%]'
