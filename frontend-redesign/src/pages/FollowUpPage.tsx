@@ -39,9 +39,7 @@ export const FollowUpPage: React.FC = () => {
   const [referenceCode, setReferenceCode] = useState('');
   const [uniqueUserId, setUniqueUserId] = useState('');
   const [lookupAttempted, setLookupAttempted] = useState(false);
-  const [matchedRecord, setMatchedRecord] = useState<SupportRequestRecord | undefined>(
-    undefined
-  );
+  const [matchedRecord, setMatchedRecord] = useState<SupportRequestRecord | undefined>(undefined);
   const [activeCreds, setActiveCreds] = useState<{
     ref: string;
     uid: string;
@@ -76,7 +74,7 @@ export const FollowUpPage: React.FC = () => {
     e.preventDefault();
     if (!referenceCode.trim() || !uniqueUserId.trim()) {
       setValidationError(
-        'Both your Reference Code and your Unique User ID are required to follow up.'
+        'Both your Reference Code and your Unique User ID are required to follow up.',
       );
       return;
     }
@@ -91,11 +89,7 @@ export const FollowUpPage: React.FC = () => {
       return;
     }
 
-    const result = await addFollowUpNoteRemote(
-      activeCreds.ref,
-      activeCreds.uid,
-      newNote
-    );
+    const result = await addFollowUpNoteRemote(activeCreds.ref, activeCreds.uid, newNote);
     if (result.unauthorized) {
       navigate('/login', { state: { from: '/follow-up' }, replace: true });
       return;
@@ -111,10 +105,7 @@ export const FollowUpPage: React.FC = () => {
 
   const handleWithdraw = async () => {
     if (!activeCreds) return;
-    const result = await withdrawSupportRequestRemote(
-      activeCreds.ref,
-      activeCreds.uid
-    );
+    const result = await withdrawSupportRequestRemote(activeCreds.ref, activeCreds.uid);
     if (result.unauthorized) {
       navigate('/login', { state: { from: '/follow-up' }, replace: true });
       return;
@@ -207,7 +198,10 @@ export const FollowUpPage: React.FC = () => {
                 role="alert"
                 className="rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#563477] dark:border-[#D6B879] p-3 text-sm text-[#30243C] dark:text-[#F8F5FA] flex items-center gap-2"
               >
-                <AlertCircle className="h-4 w-4 text-[#563477] dark:text-[#D6B879] shrink-0" aria-hidden="true" />
+                <AlertCircle
+                  className="h-4 w-4 text-[#563477] dark:text-[#D6B879] shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{validationError}</span>
               </div>
             )}
@@ -239,20 +233,20 @@ export const FollowUpPage: React.FC = () => {
                 onClick={() => void fillDemo('HV-DEMO-4821', 'UID-1042-A')}
                 className="text-left p-3 rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] transition-colors cursor-pointer"
               >
-                <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">Demo 1 · Responded</p>
-                <p className="mt-0.5 tabular-nums">
-                  Code: HV-DEMO-4821 · ID: UID-1042-A
+                <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">
+                  Demo 1 · Responded
                 </p>
+                <p className="mt-0.5 tabular-nums">Code: HV-DEMO-4821 · ID: UID-1042-A</p>
               </button>
               <button
                 type="button"
                 onClick={() => void fillDemo('HV-DEMO-7390', 'UID-8819-B')}
                 className="text-left p-3 rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] transition-colors cursor-pointer"
               >
-                <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">Demo 2 · Awaiting consent</p>
-                <p className="mt-0.5 tabular-nums">
-                  Code: HV-DEMO-7390 · ID: UID-8819-B
+                <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">
+                  Demo 2 · Awaiting consent
                 </p>
+                <p className="mt-0.5 tabular-nums">Code: HV-DEMO-7390 · ID: UID-8819-B</p>
               </button>
             </div>
           </details>
@@ -265,7 +259,8 @@ export const FollowUpPage: React.FC = () => {
               No matching request found
             </p>
             <p className="text-sm text-[#30243C]/75 dark:text-[#C2B8CB] max-w-lg mx-auto">
-              Please verify both your Reference Code and Unique User ID. If you forgot your unique ID or username, you will need to submit a new support request.
+              Please verify both your Reference Code and Unique User ID. If you forgot your unique
+              ID or username, you will need to submit a new support request.
             </p>
             <Link
               to="/need-help"
@@ -300,12 +295,20 @@ export const FollowUpPage: React.FC = () => {
 
                 <div className="rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/30 px-4 py-2.5 inline-flex items-center gap-2 self-start">
                   {matchedRecord.status === 'Withdrawn' ? (
-                    <XCircle className="h-4 w-4 text-[#30243C] dark:text-[#C2B8CB]" aria-hidden="true" />
-                  ) : matchedRecord.status === 'Responded' ||
-                    matchedRecord.status === 'Closed' ? (
-                    <CheckCircle2 className="h-4 w-4 text-[#563477] dark:text-[#D6B879]" aria-hidden="true" />
+                    <XCircle
+                      className="h-4 w-4 text-[#30243C] dark:text-[#C2B8CB]"
+                      aria-hidden="true"
+                    />
+                  ) : matchedRecord.status === 'Responded' || matchedRecord.status === 'Closed' ? (
+                    <CheckCircle2
+                      className="h-4 w-4 text-[#563477] dark:text-[#D6B879]"
+                      aria-hidden="true"
+                    />
                   ) : (
-                    <Clock className="h-4 w-4 text-[#563477] dark:text-[#C5A9DF]" aria-hidden="true" />
+                    <Clock
+                      className="h-4 w-4 text-[#563477] dark:text-[#C5A9DF]"
+                      aria-hidden="true"
+                    />
                   )}
                   <span className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA]">
                     Status: {matchedRecord.status}
@@ -321,7 +324,7 @@ export const FollowUpPage: React.FC = () => {
                   {STATUS_SEQUENCE.map((statusLabel) => {
                     const isCurrent = matchedRecord.status === statusLabel;
                     const wasReached = matchedRecord.timeline.some(
-                      (item) => item.status === statusLabel
+                      (item) => item.status === statusLabel,
                     );
                     return (
                       <div
@@ -354,7 +357,9 @@ export const FollowUpPage: React.FC = () => {
                       <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA] tabular-nums">
                         {event.status} · {event.date}
                       </p>
-                      <p className="text-xs text-[#30243C]/80 dark:text-[#C2B8CB] mt-1">{event.note}</p>
+                      <p className="text-xs text-[#30243C]/80 dark:text-[#C2B8CB] mt-1">
+                        {event.note}
+                      </p>
                     </li>
                   ))}
                 </ol>
@@ -391,95 +396,97 @@ export const FollowUpPage: React.FC = () => {
             </section>
 
             {/* Add Additional Information & Withdraw Controls */}
-            {matchedRecord.status !== 'Withdrawn' &&
-              matchedRecord.status !== 'Closed' && (
-                <section className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hv-card-shadow p-6 sm:p-8 space-y-6">
-                  <form onSubmit={(e) => void handleAddNote(e)} className="space-y-3">
-                    <label
-                      htmlFor="additional-info"
-                      className="block text-base font-bold text-[#30243C] dark:text-[#F8F5FA]"
-                    >
-                      Add Additional Information
-                    </label>
-                    <p className="text-xs text-[#30243C]/75 dark:text-[#C2B8CB]">
-                      Share safe time updates or extra context for your request.
+            {matchedRecord.status !== 'Withdrawn' && matchedRecord.status !== 'Closed' && (
+              <section className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hv-card-shadow p-6 sm:p-8 space-y-6">
+                <form onSubmit={(e) => void handleAddNote(e)} className="space-y-3">
+                  <label
+                    htmlFor="additional-info"
+                    className="block text-base font-bold text-[#30243C] dark:text-[#F8F5FA]"
+                  >
+                    Add Additional Information
+                  </label>
+                  <p className="text-xs text-[#30243C]/75 dark:text-[#C2B8CB]">
+                    Share safe time updates or extra context for your request.
+                  </p>
+                  <textarea
+                    id="additional-info"
+                    rows={3}
+                    value={newNote}
+                    onChange={(e) => setNewNote(e.target.value)}
+                    placeholder="Write an update..."
+                    className="w-full p-3.5 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8]/30 dark:bg-[#17121F] text-sm text-[#30243C] dark:text-[#F8F5FA] placeholder:text-[#30243C]/50 dark:placeholder:text-[#C2B8CB]/60 focus:bg-white dark:focus:bg-[#17121F] focus:border-[#563477] dark:focus:border-[#A98BCB]"
+                  />
+
+                  {noteMessage && (
+                    <p className="text-xs font-medium text-[#563477] dark:text-[#D6B879]">
+                      {noteMessage}
                     </p>
-                    <textarea
-                      id="additional-info"
-                      rows={3}
-                      value={newNote}
-                      onChange={(e) => setNewNote(e.target.value)}
-                      placeholder="Write an update..."
-                      className="w-full p-3.5 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8]/30 dark:bg-[#17121F] text-sm text-[#30243C] dark:text-[#F8F5FA] placeholder:text-[#30243C]/50 dark:placeholder:text-[#C2B8CB]/60 focus:bg-white dark:focus:bg-[#17121F] focus:border-[#563477] dark:focus:border-[#A98BCB]"
-                    />
-
-                    {noteMessage && (
-                      <p className="text-xs font-medium text-[#563477] dark:text-[#D6B879]">
-                        {noteMessage}
-                      </p>
-                    )}
-
-                    <button
-                      type="submit"
-                      className="min-h-[44px] px-5 py-2 rounded-xl bg-[#563477] dark:bg-[#A98BCB] text-white dark:text-[#17121F] text-sm font-semibold hover:bg-[#30243C] dark:hover:bg-[#C5A9DF] transition-colors inline-flex items-center gap-2 cursor-pointer"
-                    >
-                      <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-                      <span>Save Update</span>
-                    </button>
-                  </form>
-
-                  {matchedRecord.additionalNotes.length > 0 && (
-                    <div className="pt-4 border-t border-[#E8DDF1] dark:border-[#A98BCB]/20 space-y-2">
-                      <p className="text-xs font-semibold text-[#30243C]/70 dark:text-[#C2B8CB]">
-                        Your Added Notes
-                      </p>
-                      {matchedRecord.additionalNotes.map((note) => (
-                        <div
-                          key={note.id}
-                          className="rounded-xl bg-[#F4EFF8]/50 dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/20 p-3 text-sm"
-                        >
-                          <p className="text-xs text-[#563477] dark:text-[#C5A9DF] tabular-nums">{note.date}</p>
-                          <p className="mt-1 text-[#30243C] dark:text-[#F8F5FA]">{note.text}</p>
-                        </div>
-                      ))}
-                    </div>
                   )}
 
-                  <div className="pt-5 border-t border-[#E8DDF1] dark:border-[#A98BCB]/20">
-                    {!confirmWithdraw ? (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmWithdraw(true)}
-                        className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 text-[#30243C] dark:text-[#F8F5FA] text-sm font-medium hover:bg-[#F4EFF8] dark:hover:bg-[#3A2C4A] transition-colors cursor-pointer"
+                  <button
+                    type="submit"
+                    className="min-h-[44px] px-5 py-2 rounded-xl bg-[#563477] dark:bg-[#A98BCB] text-white dark:text-[#17121F] text-sm font-semibold hover:bg-[#30243C] dark:hover:bg-[#C5A9DF] transition-colors inline-flex items-center gap-2 cursor-pointer"
+                  >
+                    <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
+                    <span>Save Update</span>
+                  </button>
+                </form>
+
+                {matchedRecord.additionalNotes.length > 0 && (
+                  <div className="pt-4 border-t border-[#E8DDF1] dark:border-[#A98BCB]/20 space-y-2">
+                    <p className="text-xs font-semibold text-[#30243C]/70 dark:text-[#C2B8CB]">
+                      Your Added Notes
+                    </p>
+                    {matchedRecord.additionalNotes.map((note) => (
+                      <div
+                        key={note.id}
+                        className="rounded-xl bg-[#F4EFF8]/50 dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/20 p-3 text-sm"
                       >
-                        Withdraw This Request
-                      </button>
-                    ) : (
-                      <div className="rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#D6B879] dark:border-[#D6B879]/65 p-4 space-y-3">
-                        <p className="text-sm text-[#30243C] dark:text-[#F8F5FA]">
-                          Are you sure you want to withdraw this request? You can always submit a new request later if needed.
+                        <p className="text-xs text-[#563477] dark:text-[#C5A9DF] tabular-nums">
+                          {note.date}
                         </p>
-                        <div className="flex flex-wrap gap-3">
-                          <button
-                            type="button"
-                            onClick={() => void handleWithdraw()}
-                            className="min-h-[42px] px-4 py-2 rounded-xl bg-[#30243C] dark:bg-[#D6B879] text-white dark:text-[#17121F] text-sm font-semibold cursor-pointer"
-                          >
-                            Yes, Withdraw Request
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmWithdraw(false)}
-                            className="min-h-[42px] px-4 py-2 rounded-xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/30 text-[#30243C] dark:text-[#F8F5FA] text-sm font-medium cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                        </div>
+                        <p className="mt-1 text-[#30243C] dark:text-[#F8F5FA]">{note.text}</p>
                       </div>
-                    )}
+                    ))}
                   </div>
-                </section>
-              )}
+                )}
+
+                <div className="pt-5 border-t border-[#E8DDF1] dark:border-[#A98BCB]/20">
+                  {!confirmWithdraw ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmWithdraw(true)}
+                      className="min-h-[44px] px-4 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 text-[#30243C] dark:text-[#F8F5FA] text-sm font-medium hover:bg-[#F4EFF8] dark:hover:bg-[#3A2C4A] transition-colors cursor-pointer"
+                    >
+                      Withdraw This Request
+                    </button>
+                  ) : (
+                    <div className="rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#D6B879] dark:border-[#D6B879]/65 p-4 space-y-3">
+                      <p className="text-sm text-[#30243C] dark:text-[#F8F5FA]">
+                        Are you sure you want to withdraw this request? You can always submit a new
+                        request later if needed.
+                      </p>
+                      <div className="flex flex-wrap gap-3">
+                        <button
+                          type="button"
+                          onClick={() => void handleWithdraw()}
+                          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#30243C] dark:bg-[#D6B879] text-white dark:text-[#17121F] text-sm font-semibold cursor-pointer"
+                        >
+                          Yes, Withdraw Request
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmWithdraw(false)}
+                          className="min-h-[42px] px-4 py-2 rounded-xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/30 text-[#30243C] dark:text-[#F8F5FA] text-sm font-medium cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
           </motion.div>
         )}
       </div>

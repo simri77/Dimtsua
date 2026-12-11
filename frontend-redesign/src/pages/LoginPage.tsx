@@ -18,8 +18,7 @@ import { FadeInUp, PageTransition } from '../components/MotionPrimitives';
 type AuthMode = 'login' | 'register';
 
 export const LoginPage: React.FC = () => {
-  const { isAuthenticated, currentUser, login, register, logout, t } =
-    useAppState();
+  const { isAuthenticated, currentUser, login, register, logout, t } = useAppState();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectFrom = (location.state as { from?: string } | null)?.from;
@@ -86,7 +85,8 @@ export const LoginPage: React.FC = () => {
                     : 'Create a Follow-Up Account'}
               </h1>
               <p className="mt-2 text-sm text-[#E8DDF1]/90 leading-relaxed max-w-md mx-auto">
-                Sign in securely to view and update private Follow Up support requests. All other public resources remain open without an account.
+                Sign in securely to view and update private Follow Up support requests. All other
+                public resources remain open without an account.
               </p>
             </div>
 
@@ -101,7 +101,8 @@ export const LoginPage: React.FC = () => {
                     aria-hidden="true"
                   />
                   <span>
-                    Follow Up access is protected. Please sign in or create an account to check your Reference Code and Unique User ID.
+                    Follow Up access is protected. Please sign in or create an account to check your
+                    Reference Code and Unique User ID.
                   </span>
                 </div>
               )}
@@ -203,7 +204,8 @@ export const LoginPage: React.FC = () => {
                         className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8]/35 dark:bg-[#17121F] text-sm text-[#30243C] dark:text-[#F8F5FA] placeholder:text-[#30243C]/50 dark:placeholder:text-[#C2B8CB]/60 focus:bg-white dark:focus:bg-[#17121F] focus:border-[#563477] dark:focus:border-[#A98BCB]"
                       />
                       <p className="mt-1 text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
-                        3–32 characters (letters, numbers, dots, hyphens, or underscores). No email or phone required.
+                        3–32 characters (letters, numbers, dots, hyphens, or underscores). No email
+                        or phone required.
                       </p>
                     </div>
 
@@ -221,9 +223,7 @@ export const LoginPage: React.FC = () => {
                           required
                           minLength={8}
                           maxLength={128}
-                          autoComplete={
-                            mode === 'login' ? 'current-password' : 'new-password'
-                          }
+                          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Minimum 8 characters"

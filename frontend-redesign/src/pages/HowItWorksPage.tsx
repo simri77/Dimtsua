@@ -68,7 +68,9 @@ export const HowItWorksPage: React.FC = () => {
             <StaggerItem key={step.number}>
               <section className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-6 hv-card-shadow hv-card-shadow-hover hover:-translate-y-0.5 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div className="space-y-1.5 max-w-2xl">
-                  <h2 className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA]">{step.number}</h2>
+                  <h2 className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA]">
+                    {step.number}
+                  </h2>
                   <p className="text-sm text-[#30243C]/80 dark:text-[#C2B8CB] leading-relaxed">
                     {step.description}
                   </p>

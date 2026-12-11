@@ -32,8 +32,17 @@ export const removeStorySchema = z.object({
 });
 
 export const submitStory = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user || req.user.role !== 'user') {
+    throw new AppError(401, 'UNAUTHORIZED', 'User authentication required');
+  }
+
   const body = req.body as z.infer<typeof createStorySchema>;
-  const created = await createStory(body);
+
+  const created = await createStory({
+    ...body,
+    userId: req.user.id,
+  });
+
   sendSuccess(res, created, 201);
 });
 
@@ -59,7 +68,9 @@ export const adminModerateStory = asyncHandler(async (req: Request, res: Respons
   if (!req.user) {
     throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
   }
+
   const { status, moderationNote } = req.body as z.infer<typeof moderateStorySchema>;
   const story = await moderateStory(req.params.id ?? '', status, moderationNote, req.user.id);
+
   sendSuccess(res, { story });
 });

@@ -44,8 +44,7 @@ export const DEMO_GUIDANCE_MATERIALS: GuidanceMaterial[] = [
     id: 'guide-reporting',
     topic: 'Reporting violence',
     title: 'What Happens When You Decide Whether to Report',
-    summary:
-      'An overview of voluntary reporting and why your consent matters at every stage.',
+    summary: 'An overview of voluntary reporting and why your consent matters at every stage.',
     keyPoints: [
       'You can seek medical care or counseling even if you are not ready to speak with police.',
       'If you choose to report, ask if a female officer or support worker can assist you.',
@@ -57,8 +56,7 @@ export const DEMO_GUIDANCE_MATERIALS: GuidanceMaterial[] = [
     id: 'guide-friend',
     topic: 'Helping a friend',
     title: 'Supporting a Friend or Sister with Care',
-    summary:
-      'How to be a steady, safe ally when someone close to you shares something painful.',
+    summary: 'How to be a steady, safe ally when someone close to you shares something painful.',
     keyPoints: [
       'Believe her and listen patiently without blaming or interrupting.',
       'Keep what she told you confidential unless she is in immediate life-threatening danger.',

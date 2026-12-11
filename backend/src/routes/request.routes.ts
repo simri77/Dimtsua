@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as requestController from '../controllers/request.controller.js';
-import { authenticateStaff } from '../middleware/auth.js';
+import { authenticateStaff, authenticateUser } from '../middleware/auth.js';
 import { publicSubmitLimiter } from '../middleware/rateLimit.js';
 import { requireRoles } from '../middleware/roleGuard.js';
 import { validate } from '../middleware/validate.js';
@@ -25,6 +25,9 @@ router.post(
   validate({ params: requestController.codeParamSchema }),
   requestController.withdrawPublicRequest,
 );
+
+// Logged-in user endpoints
+router.get('/my', authenticateUser, requestController.getMyRequests);
 
 // Staff-only scoped endpoints
 router.get(
