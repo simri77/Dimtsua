@@ -65,7 +65,8 @@ export const DEMO_ORGANIZATIONS: Organization[] = [
     languagesSupported: ['Amharic', 'Afaan Oromoo', 'Sidama (Demo)', 'English'],
     contactPhone: 'Demo Line · +251 00 000 0103',
     contactHours: 'Daily, 08:00 – 20:00',
-    safeContactNotes: 'Confidential female nurse intake room available upon arrival.',
+    safeContactNotes:
+      'Confidential female nurse intake room available upon arrival.',
     servicesOffered: [
       'Confidential medical examination',
       'Reproductive & adolescent health care',
@@ -136,7 +137,8 @@ export const DEMO_ORGANIZATIONS: Organization[] = [
     languagesSupported: ['Amharic', 'English'],
     contactPhone: 'Demo Line · +251 00 000 0106',
     contactHours: 'Mon – Fri, 08:30 – 16:30',
-    safeContactNotes: 'Offers scheduled callbacks only during user-approved daytime hours.',
+    safeContactNotes:
+      'Offers scheduled callbacks only during user-approved daytime hours.',
     servicesOffered: [
       'Trauma-informed counseling',
       'Support groups for young women',

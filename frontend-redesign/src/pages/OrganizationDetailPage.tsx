@@ -49,8 +49,7 @@ export const OrganizationDetailPage: React.FC = () => {
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
         <div className="rounded-2xl bg-white dark:bg-[#2B2036] border border-[#D6B879] dark:border-[#D6B879]/65 px-4 py-3 text-xs sm:text-sm text-[#30243C] dark:text-[#F8F5FA]">
-          <strong>Fictional Demonstration Entry:</strong> This organization profile is sample
-          prototype data. Do not rely on demo phone numbers in a real situation.
+          <strong>Fictional Demonstration Entry:</strong> This organization profile is sample prototype data. Do not rely on demo phone numbers in a real situation.
         </div>
 
         <article className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hv-card-shadow p-6 sm:p-10 space-y-7">
@@ -66,15 +65,11 @@ export const OrganizationDetailPage: React.FC = () => {
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs font-medium text-[#30243C]/60 dark:text-[#C2B8CB]">
-                  Location
-                </p>
+                <p className="text-xs font-medium text-[#30243C]/60 dark:text-[#C2B8CB]">Location</p>
                 <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA] mt-0.5">
                   {org.town}, {org.region}
                 </p>
-                <p className="text-xs text-[#30243C]/75 dark:text-[#C2B8CB] mt-0.5">
-                  {org.areaDescription}
-                </p>
+                <p className="text-xs text-[#30243C]/75 dark:text-[#C2B8CB] mt-0.5">{org.areaDescription}</p>
               </div>
             </div>
 
@@ -83,12 +78,8 @@ export const OrganizationDetailPage: React.FC = () => {
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs font-medium text-[#30243C]/60 dark:text-[#C2B8CB]">
-                  Contact (Demo)
-                </p>
-                <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA] mt-0.5">
-                  {org.contactPhone}
-                </p>
+                <p className="text-xs font-medium text-[#30243C]/60 dark:text-[#C2B8CB]">Contact (Demo)</p>
+                <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA] mt-0.5">{org.contactPhone}</p>
               </div>
             </div>
 
@@ -98,9 +89,7 @@ export const OrganizationDetailPage: React.FC = () => {
               </div>
               <div>
                 <p className="text-xs font-medium text-[#30243C]/60 dark:text-[#C2B8CB]">Hours</p>
-                <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA] mt-0.5">
-                  {org.contactHours}
-                </p>
+                <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA] mt-0.5">{org.contactHours}</p>
               </div>
             </div>
 
@@ -109,9 +98,7 @@ export const OrganizationDetailPage: React.FC = () => {
                 <Globe className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-xs font-medium text-[#30243C]/60 dark:text-[#C2B8CB]">
-                  Languages Supported
-                </p>
+                <p className="text-xs font-medium text-[#30243C]/60 dark:text-[#C2B8CB]">Languages Supported</p>
                 <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA] mt-0.5">
                   {org.languagesSupported.join(' · ')}
                 </p>
@@ -120,15 +107,10 @@ export const OrganizationDetailPage: React.FC = () => {
           </div>
 
           <div className="pt-4 border-t border-[#E8DDF1] dark:border-[#A98BCB]/20">
-            <h2 className="text-base font-bold text-[#30243C] dark:text-[#F8F5FA]">
-              Services Offered
-            </h2>
+            <h2 className="text-base font-bold text-[#30243C] dark:text-[#F8F5FA]">Services Offered</h2>
             <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[#30243C]/85 dark:text-[#F8F5FA]/90">
               {org.servicesOffered.map((service) => (
-                <li
-                  key={service}
-                  className="rounded-xl bg-[#F4EFF8]/70 dark:bg-[#21192B] border border-transparent dark:border-[#A98BCB]/20 px-4 py-3"
-                >
+                <li key={service} className="rounded-xl bg-[#F4EFF8]/70 dark:bg-[#21192B] border border-transparent dark:border-[#A98BCB]/20 px-4 py-3">
                   {service}
                 </li>
               ))}
@@ -136,14 +118,9 @@ export const OrganizationDetailPage: React.FC = () => {
           </div>
 
           <div className="rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-4 flex items-start gap-3">
-            <ShieldAlert
-              className="h-5 w-5 text-[#563477] dark:text-[#D6B879] shrink-0 mt-0.5"
-              aria-hidden="true"
-            />
+            <ShieldAlert className="h-5 w-5 text-[#563477] dark:text-[#D6B879] shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA]">
-                Safe Contact Practice
-              </p>
+              <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA]">Safe Contact Practice</p>
               <p className="text-xs sm:text-sm text-[#30243C]/80 dark:text-[#C2B8CB] mt-1 leading-relaxed">
                 {org.safeContactNotes}
               </p>

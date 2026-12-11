@@ -1,0 +1,150 @@
+{
+  "brand": {
+    "title": "Her Voice Admin",
+    "subtitle": "Qabxii Mana Sirnaa"
+  },
+  "nav": {
+    "dashboard": "Daashaboo",
+    "organizations": "Dhaabbata",
+    "stories": "Sheekota",
+    "questions": "Gaaffii",
+    "materials": "Qabxii",
+    "safetyReports": "Rippootii Dandeettii",
+    "users": "Hojii",
+    "auditLogs": "Qubxii Xiinxala",
+    "metrics": "Raga",
+    "logout": "Bahi"
+  },
+  "auth": {
+    "loginTitle": "Qabxii Sirnaa",
+    "email": "Iimeelii",
+    "password": "Jecha Darbe",
+    "signIn": "Seenu",
+    "invalidCredentials": "Iimeelii ykn jecha darbe sirrii miti",
+    "changePasswordTitle": "Jecha Darbe Jijjiiru",
+    "currentPassword": "Jecha Darbe Ammaa",
+    "newPassword": "Jecha Darbe Haaraa",
+    "save": "Kuusaa"
+  },
+  "dashboard": {
+    "title": "Daashaboo",
+    "pendingOrgs": "Dhaabbata Eegaman",
+    "pendingStories": "Sheekota Eegaman",
+    "unansweredQuestions": "Gaaffii Deebii Dhabane",
+    "openSafetyReports": "Rippootii Dandeettii Ulaagaa",
+    "overdueRechecks": "Mirga Qabxii Dararaan Darbe",
+    "verifiedOrgs": "Dhaabbata Sirnamanii",
+    "requestCounts": " Lakkoofsa Gaaffii",
+    "avgResponseTime": "Waktii Deebii Avreejii (sa'aatii)",
+    "quickLinks": "Linkiwwan Dhaqqaboo"
+  },
+  "organizations": {
+    "title": "Dhaabbata",
+    "pending": "Eegamuu",
+    "verified": "Sirnamtii",
+    "rejected": "Mirkaneesse",
+    "suspended": "Cufamuu",
+    "overdue": "Dararaan darbe",
+    "search": "Barbaadi...",
+    "approve": "Mirkaneessi",
+    "reject": "Mirkaneessi",
+    "suspend": "Cufi",
+    "unsuspend": "Uliisi",
+    "recheck": "Qabxii Haaraa",
+    "reason": "Sababa",
+    "note": "Xiqqee",
+    "orgAdminEmail": "Iimeelii Bulchiinsa Dhaabbataa",
+    "orgAdminName": "Maqaan Bulchiinsa Dhaabbataa"
+  },
+  "stories": {
+    "title": "Sheekota",
+    "pending": "Eegamuu",
+    "approved": "Mirkaneesse",
+    "rejected": "Mirkaneesse",
+    "removed": "Haqabameera",
+    "approve": "Mirkaneessi",
+    "reject": "Mirkaneessi",
+    "remove": "Haqabi",
+    "redact": "Gulaali",
+    "moderationNote": "Xiqqee Mirkaneessuu",
+    "removalRequests": "Gaaffii Haqabsiisuu",
+    "checklist": "Liistii Mirkaneessuu",
+    "noIdentifying": "Maqa addaa hin qabu",
+    "consentConfirmed": "Fayyadamaa mirkaneesseera",
+    "safeToPublish": "Baasuu sirrii dha"
+  },
+  "questions": {
+    "title": "Gaaffii",
+    "pending": "Eegamuu",
+    "answered": "Deebii argateera",
+    "rejected": "Mirkaneesse",
+    "answer": "Deebii",
+    "publish": "Baasi",
+    "unpublish": "Haqabi",
+    "generalInfo": "Odeefannoo Guutuu",
+    "isGeneralInfo": "Kun odeefannoo guutuu dha"
+  },
+  "materials": {
+    "title": "Qabxii",
+    "draft": "Qubee",
+    "published": "Baasameera",
+    "create": "Qabxii Haaraa Uumi",
+    "edit": "Gulaali",
+    "delete": "Haqabi",
+    "title": "Mataduree",
+    "body": "Qabxii",
+    "category": "Qooddii",
+    "language": "Afaan"
+  },
+  "safetyReports": {
+    "title": "Rippootii Dandeettii",
+    "open": "Ulaagaa",
+    "inReview": "Eegamuu",
+    "resolved": "Xumurameera",
+    "dismissed": "Haqabameera",
+    "resolve": "Xumuri",
+    "adminNote": "Xiqqee Bulchiinsaa"
+  },
+  "users": {
+    "title": "Hojii",
+    "activate": "Shimifachiisi",
+    "deactivate": "Cufi",
+    "resetPassword": "Jecha Darbe Haaraa",
+    "tempPassword": "Jecha Darbe Yeroo Qabannee",
+    "mustChangePassword": "Jecha Darbe jijjiiruu qabda"
+  },
+  "auditLogs": {
+    "title": "Qubxii Xiinxala",
+    "actor": "Tataallaa",
+    "action": "Hojii",
+    "entity": "Qabxii",
+    "timestamp": "Yeroo"
+  },
+  "metrics": {
+    "title": "Raga",
+    "verifiedOrgs": "Dhaabbata Sirnamanii",
+    "requestsReceived": "Gaaffii Argamaniiru",
+    "referredWithConsent": "Fayyadamaan waliin ergamaniiru",
+    "avgResponseTime": "Waktii Deebii Avreejii",
+    "recheckRate": "Darba Qabxii"
+  },
+  "common": {
+    "loading": "Fe'amaa jira...",
+    "error": "Dogoggora uumameera. Fayyadamiin deebi'ii yaali.",
+    "save": "Kuusaa",
+    "cancel": "Haqi",
+    "confirm": "Mirkaneessi",
+    "delete": "Haqabi",
+    "edit": "Gulaali",
+    "view": "Ilaali",
+    "back": "Deebi'i",
+    "next": "Itti aanu",
+    "search": "Barbaadi",
+    "filter": "Saayinaa",
+    "all": "Hundee",
+    "yes": "Eeyyee",
+    "no": "Lakki",
+    "page": "Fuula",
+    "of": "keessaa"
+  }
+}

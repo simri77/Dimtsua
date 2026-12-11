@@ -1,11 +1,10 @@
 import mongoose, { Schema, type Document, type Types } from 'mongoose';
 
-export type UserRole = 'admin' | 'org_admin' | 'volunteer' | 'user';
+export type UserRole = 'admin' | 'org_admin' | 'volunteer';
 
 export interface IUser extends Document {
-  name?: string;
-  email?: string;
-  username?: string;
+  name: string;
+  email: string;
   passwordHash: string;
   role: UserRole;
   organizationId?: Types.ObjectId;
@@ -16,33 +15,24 @@ export interface IUser extends Document {
 
 const userSchema = new Schema<IUser>(
   {
-    name: { type: String, trim: true, maxlength: 120 },
-    email: {
-      type: String,
-      lowercase: true,
-      trim: true,
-      sparse: true,
-    },
-    username: {
-      type: String,
-      lowercase: true,
-      trim: true,
-      unique: true,
-      sparse: true,
-    },
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ['admin', 'org_admin', 'volunteer', 'user'],
+      enum: ['admin', 'org_admin', 'volunteer'],
       required: true,
     },
     organizationId: {
       type: Schema.Types.ObjectId,
       ref: 'Organization',
+      required: false,
     },
     isActive: { type: Boolean, default: true },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
 userSchema.index({ role: 1, organizationId: 1 });

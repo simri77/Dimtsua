@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Purple + Soft Lavender Design System (Admin variant)
+ * Centralized tokens for Light & Dark modes.
+ */
+:root {
+  --hv-bg: #ffffff;
+  --hv-card: #f9f8fc;
+  --hv-surface: #f1eefa;
+  --hv-primary: #6d28d9;
+  --hv-primary-hover: #5b21b6;
+  --hv-primary-active: #4c1d95;
+  --hv-secondary: #8b5cf6;
+  --hv-secondary-hover: #7c3aed;
+  --hv-border: #e7e1f0;
+  --hv-text-primary: #191522;
+  --hv-text-secondary: #706a7d;
+  --hv-text-muted: #a19bac;
+  --hv-on-primary: #f8f7fc;
+  --hv-focus-ring: #8b5cf6;
+}
+
+.dark {
+  --hv-bg: #111018;
+  --hv-card: #1b1924;
+  --hv-surface: #252232;
+  --hv-primary: #6d28d9;
+  --hv-primary-hover: #7c3aed;
+  --hv-primary-active: #5b21b6;
+  --hv-secondary: #a78bfa;
+  --hv-secondary-hover: #8b5cf6;
+  --hv-border: #332d43;
+  --hv-text-primary: #f8f7fc;
+  --hv-text-secondary: #b6b0c5;
+  --hv-text-muted: #827b91;
+  --hv-on-primary: #f8f7fc;
+  --hv-focus-ring: #a78bfa;
+}
+
+@theme {
+  --color-bg: var(--hv-bg);
+  --color-card: var(--hv-card);
+  --color-surface: var(--hv-surface);
+  --color-primary: var(--hv-primary);
+  --color-primary-hover: var(--hv-primary-hover);
+  --color-primary-active: var(--hv-primary-active);
+  --color-secondary: var(--hv-secondary);
+  --color-secondary-hover: var(--hv-secondary-hover);
+  --color-border: var(--hv-border);
+  --color-fg: var(--hv-text-primary);
+  --color-fg-secondary: var(--hv-text-secondary);
+  --color-fg-muted: var(--hv-text-muted);
+  --color-on-primary: var(--hv-on-primary);
+  --color-focus-ring: var(--hv-focus-ring);
+
+  --font-sans: 'Noto Sans Ethiopic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--hv-bg);
+    color: var(--hv-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--hv-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .hv-card {
+    @apply rounded-xl border border-border bg-card p-5 transition-colors;
+  }
+
+  .hv-surface-panel {
+    @apply rounded-xl border border-border bg-surface p-4;
+  }
+
+  .hv-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover active:bg-primary-active disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .hv-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-fg transition-colors hover:border-secondary hover:text-primary dark:hover:text-secondary disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .hv-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-fg-secondary transition-colors hover:bg-surface hover:text-fg disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .hv-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 active:bg-red-800 disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .hv-input {
+    @apply w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-sm text-fg placeholder:text-fg-muted transition-colors focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .hv-label {
+    @apply mb-1.5 block text-sm font-medium text-fg;
+  }
+
+  .hv-badge {
+    @apply inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-medium text-fg-secondary;
+  }
+
+  .hv-badge-primary {
+    @apply inline-flex items-center rounded-full bg-primary/12 px-2.5 py-0.5 text-xs font-semibold text-primary dark:bg-secondary/18 dark:text-secondary;
+  }
+
+  .hv-alert {
+    @apply rounded-xl border border-border bg-surface px-4 py-3 text-sm text-fg;
+  }
+
+  .hv-table-wrap {
+    @apply overflow-x-auto rounded-xl border border-border bg-card;
+  }
+
+  .hv-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .hv-table th {
+    @apply border-b border-border bg-surface px-4 py-3 text-xs font-semibold uppercase tracking-wide text-fg-secondary;
+  }
+
+  .hv-table td {
+    @apply border-b border-border px-4 py-3 text-fg last:border-b-0;
+  }
+}

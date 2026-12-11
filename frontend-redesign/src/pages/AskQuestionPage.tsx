@@ -22,12 +22,15 @@ export const AskQuestionPage: React.FC = () => {
   const [questionLang, setQuestionLang] = useState<LanguageCode>(language);
   const [questionText, setQuestionText] = useState('');
   const [formError, setFormError] = useState('');
-  const [submittedQuestion, setSubmittedQuestion] = useState<QuestionRecord | null>(null);
+  const [submittedQuestion, setSubmittedQuestion] =
+    useState<QuestionRecord | null>(null);
   const [copied, setCopied] = useState(false);
 
   const [lookupCode, setLookupCode] = useState('');
   const [lookupAttempted, setLookupAttempted] = useState(false);
-  const [foundQuestion, setFoundQuestion] = useState<QuestionRecord | undefined>(undefined);
+  const [foundQuestion, setFoundQuestion] = useState<QuestionRecord | undefined>(
+    undefined
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +38,7 @@ export const AskQuestionPage: React.FC = () => {
 
     if (questionText.trim().length < 10) {
       setFormError(
-        'Please write a short question (at least 10 characters) without sharing your real name.',
+        'Please write a short question (at least 10 characters) without sharing your real name.'
       );
       return;
     }
@@ -62,7 +65,7 @@ export const AskQuestionPage: React.FC = () => {
   };
 
   const matchingGuidance = DEMO_GUIDANCE_MATERIALS.filter(
-    (g) => topic === 'Other' || g.topic === topic,
+    (g) => topic === 'Other' || g.topic === topic
   );
 
   return (
@@ -75,9 +78,7 @@ export const AskQuestionPage: React.FC = () => {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-10">
         <div className="rounded-2xl bg-white dark:bg-[#2B2036] border border-[#D6B879] dark:border-[#D6B879]/65 px-4 py-3.5 text-xs sm:text-sm text-[#30243C] dark:text-[#F8F5FA]">
-          <strong>General Information Only:</strong> Answers provided here are general educational
-          guidance and are <strong>not</strong> professional legal, medical, or psychological
-          advice.
+          <strong>General Information Only:</strong> Answers provided here are general educational guidance and are <strong>not</strong> professional legal, medical, or psychological advice.
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -90,10 +91,7 @@ export const AskQuestionPage: React.FC = () => {
             {submittedQuestion && (
               <div className="rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#563477] dark:border-[#A98BCB] p-5 space-y-3">
                 <div className="flex items-start gap-2.5">
-                  <CheckCircle2
-                    className="h-5 w-5 text-[#563477] dark:text-[#D6B879] shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
+                  <CheckCircle2 className="h-5 w-5 text-[#563477] dark:text-[#D6B879] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="text-sm font-semibold text-[#30243C] dark:text-[#F8F5FA]">
                       Question submitted anonymously
@@ -183,10 +181,7 @@ export const AskQuestionPage: React.FC = () => {
                   role="alert"
                   className="rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#563477] dark:border-[#D6B879] p-3 text-sm text-[#30243C] dark:text-[#F8F5FA] flex items-center gap-2"
                 >
-                  <AlertCircle
-                    className="h-4 w-4 text-[#563477] dark:text-[#D6B879] shrink-0"
-                    aria-hidden="true"
-                  />
+                  <AlertCircle className="h-4 w-4 text-[#563477] dark:text-[#D6B879] shrink-0" aria-hidden="true" />
                   <span>{formError}</span>
                 </div>
               )}
@@ -207,8 +202,7 @@ export const AskQuestionPage: React.FC = () => {
               Check an Answer by Code
             </h2>
             <p className="text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
-              Already asked a question? Enter your reference code to read general educational
-              guidance.
+              Already asked a question? Enter your reference code to read general educational guidance.
             </p>
 
             <form onSubmit={handleLookup} className="space-y-3">
@@ -297,9 +291,7 @@ export const AskQuestionPage: React.FC = () => {
                   <p className="text-xs font-semibold text-[#563477] dark:text-[#C5A9DF]">
                     {guide.topic} · {guide.sourceNote}
                   </p>
-                  <h3 className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA]">
-                    {guide.title}
-                  </h3>
+                  <h3 className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA]">{guide.title}</h3>
                   <p className="text-sm text-[#30243C]/80 dark:text-[#C2B8CB]">{guide.summary}</p>
                   <ul className="space-y-1.5 text-sm text-[#30243C]/85 dark:text-[#F8F5FA]/90 pt-2 border-t border-[#E8DDF1] dark:border-[#A98BCB]/20">
                     {guide.keyPoints.map((pt) => (

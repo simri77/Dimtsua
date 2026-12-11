@@ -3,11 +3,10 @@ import type { CookieOptions } from 'express';
 import { env } from '../config/env.js';
 
 export type StaffRole = 'admin' | 'org_admin' | 'volunteer';
-export type AuthRole = StaffRole | 'user';
 
 export interface AuthTokenPayload {
   sub: string;
-  role: AuthRole;
+  role: StaffRole;
   organizationId?: string;
 }
 

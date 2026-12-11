@@ -73,37 +73,11 @@ export const listStaffRequests = asyncHandler(async (req: Request, res: Response
   sendSuccess(res, { requests });
 });
 
-export const getMyRequests = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.user || req.user.role !== 'user') {
-    throw new AppError(401, 'UNAUTHORIZED', 'User authentication required');
-  }
-
-  const requests = await SupportRequest.find({ userId: req.user.id })
-    .select(
-      'supportType message audioUrl safeContactTime status consentToShare organizationId updates createdAt updatedAt',
-    )
-    .populate('organizationId', 'name location.city')
-    .sort({ createdAt: -1 })
-    .lean();
-
-  sendSuccess(res, { requests });
-});
-
 export const getStaffRequestDetail = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) {
     throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
   }
-
-  if (req.user.role === 'user') {
-    throw new AppError(403, 'STAFF_ACCESS_REQUIRED', 'Staff account required');
-  }
-
-  const detail = await getConfidentialRequestForStaff(req.params.id ?? '', {
-    id: req.user.id,
-    role: req.user.role,
-    organizationId: req.user.organizationId,
-  });
-
+  const detail = await getConfidentialRequestForStaff(req.params.id ?? '', req.user);
   sendSuccess(res, { request: detail });
 });
 
