@@ -1,4 +1,4 @@
-import mongoose, { Schema, type Document } from 'mongoose';
+import mongoose, { Schema, type Document, type Types } from 'mongoose';
 
 export const STORY_PURPOSES = [
   'request_help',
@@ -19,6 +19,7 @@ export interface IStory extends Document {
   purpose: StoryPurpose;
   language: 'am' | 'om' | 'en';
   status: StoryStatus;
+  authorId?: Types.ObjectId;
   moderationNote?: string;
   removalTokenHash: string;
   createdAt: Date;
@@ -44,6 +45,11 @@ const storySchema = new Schema<IStory>(
       type: String,
       enum: STORY_STATUSES,
       default: 'pending',
+    },
+    authorId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      index: true,
     },
     moderationNote: { type: String, trim: true, maxlength: 500 },
     removalTokenHash: { type: String, required: true, select: false },

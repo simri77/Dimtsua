@@ -72,3 +72,31 @@ export async function getStaffProfile(userId: string) {
     organization: user.organizationId ?? null,
   };
 }
+
+export async function loginUser(username: string, password: string) {
+  const user = await User.findOne({
+    username: username.toLowerCase().trim(),
+    role: 'user',
+  }).select('+passwordHash');
+
+  if (!user || !user.isActive) {
+    throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid username or password');
+  }
+
+  const matches = await bcrypt.compare(password, user.passwordHash);
+
+  if (!matches) {
+    throw new AppError(401, 'INVALID_CREDENTIALS', 'Invalid username or password');
+  }
+
+  const payload = {
+    sub: user._id.toString(),
+    role: 'user' as const,
+  };
+
+  return {
+    username: user.username,
+    accessToken: signAccessToken(payload),
+    refreshToken: signRefreshToken(payload),
+  };
+}

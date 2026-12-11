@@ -1,11 +1,7 @@
 export type LanguageCode = 'en' | 'am' | 'om';
 
 export type SupportCategory =
-  | 'Counseling'
-  | 'Legal help'
-  | 'Healthcare'
-  | 'Safety support'
-  | 'Information only';
+  'Counseling' | 'Legal help' | 'Healthcare' | 'Safety support' | 'Information only';
 
 export type RequestStatus =
   | 'Submitted'

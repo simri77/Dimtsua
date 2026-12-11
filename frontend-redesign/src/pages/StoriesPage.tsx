@@ -21,9 +21,7 @@ export const StoriesPage: React.FC = () => {
   const [filter, setFilter] = useState<PurposeFilter>('All');
   const [expandedId, setExpandedId] = useState<string | null>(stories[0]?.id || null);
 
-  const filtered = stories.filter(
-    (s) => filter === 'All' || s.purpose === filter
-  );
+  const filtered = stories.filter((s) => filter === 'All' || s.purpose === filter);
 
   return (
     <PageTransition>
@@ -44,7 +42,8 @@ export const StoriesPage: React.FC = () => {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
         <div className="rounded-2xl bg-white dark:bg-[#2B2036] border border-[#D6B879] dark:border-[#D6B879]/65 px-4 py-3.5 text-xs sm:text-sm text-[#30243C] dark:text-[#F8F5FA]">
-          <strong>Fictional Demonstration Stories:</strong> The entries below are illustrative examples created for this frontend prototype and do not belong to real individuals.
+          <strong>Fictional Demonstration Stories:</strong> The entries below are illustrative
+          examples created for this frontend prototype and do not belong to real individuals.
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -74,7 +73,9 @@ export const StoriesPage: React.FC = () => {
                     {story.purpose} · {story.regionLabel} · {story.languageLabel} ·{' '}
                     {story.publishedDate}
                   </p>
-                  <h2 className="text-xl font-bold text-[#30243C] dark:text-[#F8F5FA]">{story.title}</h2>
+                  <h2 className="text-xl font-bold text-[#30243C] dark:text-[#F8F5FA]">
+                    {story.title}
+                  </h2>
                   <p className="text-sm sm:text-base text-[#30243C]/85 dark:text-[#C2B8CB] leading-relaxed">
                     {isExpanded ? story.body : story.excerpt}
                   </p>
@@ -82,9 +83,7 @@ export const StoriesPage: React.FC = () => {
                   <div className="pt-2">
                     <button
                       type="button"
-                      onClick={() =>
-                        setExpandedId(isExpanded ? null : story.id)
-                      }
+                      onClick={() => setExpandedId(isExpanded ? null : story.id)}
                       className="text-sm font-semibold text-[#563477] dark:text-[#D6B879] hover:underline cursor-pointer"
                     >
                       {isExpanded ? 'Show less' : 'Read full story'}

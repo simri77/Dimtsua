@@ -59,27 +59,34 @@ interface AppStateContextValue {
   createSupportRequest: (
     payload: Omit<
       SupportRequestRecord,
-      'referenceCode' | 'uniqueUserId' | 'status' | 'createdAt' | 'updatedAt' | 'timeline' | 'responses' | 'additionalNotes'
-    >
+      | 'referenceCode'
+      | 'uniqueUserId'
+      | 'status'
+      | 'createdAt'
+      | 'updatedAt'
+      | 'timeline'
+      | 'responses'
+      | 'additionalNotes'
+    >,
   ) => SupportRequestRecord;
   lookupSupportRequestRemote: (
     referenceCode: string,
-    uniqueUserId: string
+    uniqueUserId: string,
   ) => Promise<FollowUpLookupResult>;
   addFollowUpNoteRemote: (
     referenceCode: string,
     uniqueUserId: string,
-    noteText: string
+    noteText: string,
   ) => Promise<FollowUpLookupResult>;
   withdrawSupportRequestRemote: (
     referenceCode: string,
-    uniqueUserId: string
+    uniqueUserId: string,
   ) => Promise<FollowUpLookupResult>;
   questions: QuestionRecord[];
   submitAnonymousQuestion: (
     topic: QuestionTopic,
     language: LanguageCode,
-    questionText: string
+    questionText: string,
   ) => QuestionRecord;
   findQuestionByCode: (referenceCode: string) => QuestionRecord | undefined;
   stories: StoryItem[];
@@ -87,7 +94,7 @@ interface AppStateContextValue {
     title: string,
     purpose: Exclude<StoryItem['purpose'], never>,
     regionLabel: string,
-    body: string
+    body: string,
   ) => void;
 }
 
@@ -102,9 +109,7 @@ function generateSafeCode(prefix: string, length = 6): string {
   return `${prefix}-${result}`;
 }
 
-export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<PersistedSessionState>(() => {
     try {
       const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
@@ -247,9 +252,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
     const today = new Date().toISOString().slice(0, 10);
     const referenceCode = generateSafeCode('HV-2026', 5);
     const uniqueUserId = generateSafeCode('UID', 5);
-    const initialStatus: RequestStatus = payload.consentGiven
-      ? 'Submitted'
-      : 'Awaiting consent';
+    const initialStatus: RequestStatus = payload.consentGiven ? 'Submitted' : 'Awaiting consent';
 
     const newRecord: SupportRequestRecord = {
       ...payload,
@@ -302,7 +305,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
       const exists = prev.requests.some(
         (r) =>
           r.referenceCode.toUpperCase() === record.referenceCode.toUpperCase() &&
-          r.uniqueUserId.toUpperCase() === record.uniqueUserId.toUpperCase()
+          r.uniqueUserId.toUpperCase() === record.uniqueUserId.toUpperCase(),
       );
       return {
         ...prev,
@@ -311,7 +314,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
               r.referenceCode.toUpperCase() === record.referenceCode.toUpperCase() &&
               r.uniqueUserId.toUpperCase() === record.uniqueUserId.toUpperCase()
                 ? record
-                : r
+                : r,
             )
           : [record, ...prev.requests],
       };
@@ -320,7 +323,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const lookupSupportRequestRemote = async (
     referenceCode: string,
-    uniqueUserId: string
+    uniqueUserId: string,
   ): Promise<FollowUpLookupResult> => {
     if (!authToken) {
       return { unauthorized: true, error: 'Authentication required.' };
@@ -356,7 +359,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
   const addFollowUpNoteRemote = async (
     referenceCode: string,
     uniqueUserId: string,
-    noteText: string
+    noteText: string,
   ): Promise<FollowUpLookupResult> => {
     if (!authToken) {
       return { unauthorized: true, error: 'Authentication required.' };
@@ -391,7 +394,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const withdrawSupportRequestRemote = async (
     referenceCode: string,
-    uniqueUserId: string
+    uniqueUserId: string,
   ): Promise<FollowUpLookupResult> => {
     if (!authToken) {
       return { unauthorized: true, error: 'Authentication required.' };
@@ -427,7 +430,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
   const submitAnonymousQuestion: AppStateContextValue['submitAnonymousQuestion'] = (
     topic,
     language,
-    questionText
+    questionText,
   ) => {
     const today = new Date().toISOString().slice(0, 10);
     const referenceCode = generateSafeCode('Q', 5);
@@ -460,7 +463,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
     title,
     purpose,
     regionLabel,
-    body
+    body,
   ) => {
     const today = new Date().toISOString().slice(0, 10);
     const item: StoryItem = {
@@ -469,11 +472,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({
       purpose,
       regionLabel: regionLabel.trim() || 'Ethiopia (Demo Submission)',
       languageLabel:
-        state.language === 'am'
-          ? 'Amharic'
-          : state.language === 'om'
-            ? 'Afaan Oromoo'
-            : 'English',
+        state.language === 'am' ? 'Amharic' : state.language === 'om' ? 'Afaan Oromoo' : 'English',
       publishedDate: today,
       excerpt: body.trim().slice(0, 150) + (body.trim().length > 150 ? '…' : ''),
       body: body.trim(),
