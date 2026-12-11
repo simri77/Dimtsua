@@ -10,7 +10,10 @@ interface BrandLogoProps {
  * overlapping three-women silhouette logo, recolored strictly into Deep Purple (#563477),
  * Soft Lavender (#A98BCB / #E8DDF1), Dark Plum (#30243C), and White (#FFFFFF) with zero blue.
  */
-export const BrandLogo: React.FC<BrandLogoProps> = ({ size = 'md', className = '' }) => {
+export const BrandLogo: React.FC<BrandLogoProps> = ({
+  size = 'md',
+  className = '',
+}) => {
   const dimension =
     size === 'sm'
       ? 'h-8 w-8'
@@ -97,8 +100,16 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ size = 'md', className = '
         <rect width="128" height="128" rx="28" fill="url(#hv-logo-glow)" />
 
         {/* Subtle tonal lavender backdrop curves mirroring uploaded artwork */}
-        <path d="M0 0H84C84 36 52 62 0 66V0Z" fill="#A98BCB" fillOpacity="0.16" />
-        <path d="M128 0V74C98 62 76 34 72 0H128Z" fill="#30243C" fillOpacity="0.26" />
+        <path
+          d="M0 0H84C84 36 52 62 0 66V0Z"
+          fill="#A98BCB"
+          fillOpacity="0.16"
+        />
+        <path
+          d="M128 0V74C98 62 76 34 72 0H128Z"
+          fill="#30243C"
+          fillOpacity="0.26"
+        />
 
         {/* Overhead Protective Crescent Halo Arc */}
         <path

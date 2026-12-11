@@ -1,10 +1,7 @@
-import { randomBytes } from 'node:crypto';
-import bcrypt from 'bcrypt';
 import { Types } from 'mongoose';
 import { AppError } from '../middleware/errorHandler.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { Organization } from '../models/Organization.js';
-import { User } from '../models/User.js';
 import { SupportRequest, type SupportRequestStatus } from '../models/SupportRequest.js';
 import {
   decryptContactDetails,
@@ -46,71 +43,51 @@ export async function createSupportRequest(input: CreateSupportRequestInput) {
     if (!Types.ObjectId.isValid(input.organizationId)) {
       throw new AppError(400, 'INVALID_ORG_ID', 'Invalid organization identifier');
     }
-
     const org = await Organization.findOne({
       _id: input.organizationId,
       status: 'verified',
     }).lean();
-
     if (!org) {
       throw new AppError(404, 'ORG_NOT_FOUND', 'Verified organization not found');
     }
-
     targetOrgId = new Types.ObjectId(input.organizationId);
   }
 
   const plainReferenceCode = generateReferenceCode();
   const referenceCodeHash = hashSensitiveToken(plainReferenceCode, true);
 
-  const username = `hv${randomBytes(8).toString('hex')}`;
-  const password = randomBytes(18).toString('base64url');
-  const passwordHash = await bcrypt.hash(password, 12);
-
-  const user = await User.create({
-    username,
-    passwordHash,
-    role: 'user',
-  });
-
   const initialStatus: SupportRequestStatus = targetOrgId ? 'referred' : 'submitted';
   const encryptedContact = input.contactDetails
     ? encryptContactDetails(input.contactDetails)
     : undefined;
 
-  try {
-    const created = await SupportRequest.create({
-      userId: user._id,
-      referenceCodeHash,
-      supportType: input.supportType,
-      message: input.message,
-      audioUrl: input.audioUrl,
-      contactDetails: encryptedContact,
-      safeContactTime: input.safeContactTime,
-      consentToShare: input.consentToShare,
-      organizationId: targetOrgId,
-      status: initialStatus,
-      updates: [
-        {
-          status: initialStatus,
-          note: targetOrgId ? 'Request submitted and referred with consent' : 'Request submitted',
-        },
-      ],
-    });
-
-    return {
-      id: created._id.toString(),
-      referenceCode: plainReferenceCode,
-      status: created.status,
-      createdAt: created.createdAt,
-      credentials: {
-        username,
-        password,
+  const created = await SupportRequest.create({
+    referenceCodeHash,
+    supportType: input.supportType,
+    message: input.message,
+    audioUrl: input.audioUrl,
+    contactDetails: encryptedContact,
+    safeContactTime: input.safeContactTime,
+    consentToShare: input.consentToShare,
+    organizationId: targetOrgId,
+    status: initialStatus,
+    updates: [
+      {
+        status: initialStatus,
+        note: targetOrgId
+          ? 'Request submitted and referred with consent'
+          : 'Request submitted anonymously',
       },
-    };
-  } catch (error) {
-    await User.deleteOne({ _id: user._id });
-    throw error;
-  }
+    ],
+  });
+
+  // Return plain reference code ONCE; it is never persisted in plaintext
+  return {
+    id: created._id.toString(),
+    referenceCode: plainReferenceCode,
+    status: created.status,
+    createdAt: created.createdAt,
+  };
 }
 
 export async function getSupportRequestStatusByCode(plainCode: string) {
@@ -232,11 +209,7 @@ export async function getConfidentialRequestForStaff(
     }
   } else if (actor.role === 'volunteer') {
     if (request.assignedTo?.toString() !== actor.id) {
-      throw new AppError(
-        403,
-        'ASSIGNED_SCOPE_FORBIDDEN',
-        'Volunteers can only view assigned requests',
-      );
+      throw new AppError(403, 'ASSIGNED_SCOPE_FORBIDDEN', 'Volunteers can only view assigned requests');
     }
   }
 
@@ -252,9 +225,7 @@ export async function getConfidentialRequestForStaff(
     supportType: request.supportType,
     message: request.message,
     audioUrl: request.audioUrl,
-    contactDetails: request.contactDetails
-      ? decryptContactDetails(request.contactDetails)
-      : undefined,
+    contactDetails: request.contactDetails ? decryptContactDetails(request.contactDetails) : undefined,
     safeContactTime: request.safeContactTime,
     consentToShare: request.consentToShare,
     organizationId: request.organizationId?.toString(),

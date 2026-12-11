@@ -1,0 +1,150 @@
+{
+  "brand": {
+    "title": "Her Voice Admin",
+    "subtitle": "የአስተዳዳሪ ፓነል"
+  },
+  "nav": {
+    "dashboard": "ዳሽቦርድ",
+    "organizations": "ድርጅቶች",
+    "stories": "ታሪኮች",
+    "questions": "ጥያቄዎች",
+    "materials": "ቁልፍ ደብቦች",
+    "safetyReports": "የደህንነት ሪፖርቶች",
+    "users": "ሰራተኞች",
+    "auditLogs": "የቅጽል መዝገቦች",
+    "metrics": "ማስረጃዎች",
+    "logout": "ውጣ"
+  },
+  "auth": {
+    "loginTitle": "የአስተዳዳሪ መግቢያ",
+    "email": "ኢሜይል",
+    "password": "የይለፍ ቃል",
+    "signIn": "ግባ",
+    "invalidCredentials": "የተሳሳተ ኢሜይል ወይም የይለፍ ቃል",
+    "changePasswordTitle": "የይለፍ ቃል ቀይር",
+    "currentPassword": "የአሁኑ የይለፍ ቃል",
+    "newPassword": "አዲስ የይለፍ ቃል",
+    "save": "አስቀምጥ"
+  },
+  "dashboard": {
+    "title": "ዳሽቦርድ",
+    "pendingOrgs": "በመጠባበቅ ላይ ያሉ ድርጅቶች",
+    "pendingStories": "በመጠባበቅ ላይ ያሉ ታሪኮች",
+    "unansweredQuestions": "ያልተመለሱ ጥያቄዎች",
+    "openSafetyReports": "ክፍት የደህንነት ሪፖርቶች",
+    "overdueRechecks": "ጊዜ ያለፈባቸው ማረጋገጫ",
+    "verifiedOrgs": "የተረጋገጡ ድርጅቶች",
+    "requestCounts": "የጥያቄ ቁጠራዎች",
+    "avgResponseTime": "አማካይ የምላኽ ጊዜ (ሰዓት)",
+    "quickLinks": "ፈጣን አገናኝ"
+  },
+  "organizations": {
+    "title": "ድርጅቶች",
+    "pending": "በመጠባበቅ ላይ",
+    "verified": "የተረጋገጠ",
+    "rejected": "ውድቅ ተደርጓል",
+    "suspended": "ታግዷል",
+    "overdue": "ጊዜ ያለፈበት",
+    "search": "ፈልግ...",
+    "approve": "አጽድቅ",
+    "reject": "ውድቅ አድርግ",
+    "suspend": "አግድ",
+    "unsuspend": "አስከትል",
+    "recheck": "እንደገና አረጋግጥ",
+    "reason": "ምክንያት",
+    "note": "ማስታወሻ",
+    "orgAdminEmail": "የድርጅት አስተዳዳሪ ኢሜይል",
+    "orgAdminName": "የድርጅት አስተዳዳሪ ስም"
+  },
+  "stories": {
+    "title": "ታሪኮች",
+    "pending": "በመጠባበቅ ላይ",
+    "approved": "ተፈቅዷል",
+    "rejected": "ውድቅ ተደርጓል",
+    "removed": "ተወግዷል",
+    "approve": "አጽድቅ",
+    "reject": "ውድቅ አድርግ",
+    "remove": "አስወግድ",
+    "redact": "አርትዕ",
+    "moderationNote": "የግምገማ ማስታወሻ",
+    "removalRequests": "የማስወገጃ ጥያቄዎች",
+    "checklist": "የግምገማ ዝርዝር",
+    "noIdentifying": "ምንም የሚለይ መረጃ የለም",
+    "consentConfirmed": "ፈቃደኛነት ተረጋግጧል",
+    "safeToPublish": "ለማሳተም ደህና ነው"
+  },
+  "questions": {
+    "title": "ጥያቄዎች",
+    "pending": "በመጠባበቅ ላይ",
+    "answered": "ተመለስቷል",
+    "rejected": "ውድቅ ተደርጓል",
+    "answer": "መልስ",
+    "publish": "አሳተም",
+    "unpublish": "አስወግድ",
+    "generalInfo": "አጠቃላይ መረጃ",
+    "isGeneralInfo": "ይህ አጠቃላይ መረጃ ነው"
+  },
+  "materials": {
+    "title": "ቁልፍ ደብቦች",
+    "draft": "ንብረት",
+    "published": "ታተም",
+    "create": "አዲስ ፍጹም ዝርዝር",
+    "edit": "አርትዕ",
+    "delete": "ሰርዝ",
+    "title": "ርዕስ",
+    "body": "ይዘት",
+    "category": "ምድብ",
+    "language": "ቋንቋ"
+  },
+  "safetyReports": {
+    "title": "የደህንነት ሪፖርቶች",
+    "open": "ክፍት",
+    "inReview": "በግምገማ ላይ",
+    "resolved": "ተፍቷል",
+    "dismissed": "ተወግዷል",
+    "resolve": "ፍቱ",
+    "adminNote": "የአስተዳዳሪ ማስታወሻ"
+  },
+  "users": {
+    "title": "ሰራተኞች",
+    "activate": "ንቁ",
+    "deactivate": "አጥፋ",
+    "resetPassword": "የይለፍ ቃል እንደገና አስቀምጥ",
+    "tempPassword": "ጊዜያዊ የይለፍ ቃል",
+    "mustChangePassword": "የይለፍ ቃል መቀየር ግዴታ ነው"
+  },
+  "auditLogs": {
+    "title": "የቅጽል መዝገቦች",
+    "actor": "ተከታይ",
+    "action": "ተግባር",
+    "entity": "እቃ",
+    "timestamp": "ጊዜ"
+  },
+  "metrics": {
+    "title": "ማስረጃዎች",
+    "verifiedOrgs": "የተረጋገጡ ድርጅቶች",
+    "requestsReceived": "የተቀበሉ ጥያቄዎች",
+    "referredWithConsent": "በፈቃድ የተላኩ",
+    "avgResponseTime": "አማካይ የምላኽ ጊዜ",
+    "recheckRate": "የማረጋገጫ መጠን"
+  },
+  "common": {
+    "loading": "በመጫን ላይ...",
+    "error": "ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
+    "save": "አስቀምጥ",
+    "cancel": "ተው",
+    "confirm": "አረጋግጥ",
+    "delete": "ሰርዝ",
+    "edit": "አርትዕ",
+    "view": "ተመልከት",
+    "back": "ተመለስ",
+    "next": "ቀጣይ",
+    "search": "ፈልግ",
+    "filter": "አጣራ",
+    "all": "ሁሉም",
+    "yes": "አዎ",
+    "no": "አይደል",
+    "page": "ገጽ",
+    "of": "ከ"
+  }
+}

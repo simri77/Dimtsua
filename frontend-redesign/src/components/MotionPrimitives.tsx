@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { useAppState } from '../context/AppStateContext';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -315,7 +321,9 @@ export const CinematicHeroBackdrop: React.FC<{
         {/* Layer 1: Scroll-driven Parallax Stage */}
         <motion.div
           style={
-            shouldReduceMotion ? undefined : { y: backdropParallaxY, scale: backdropParallaxScale }
+            shouldReduceMotion
+              ? undefined
+              : { y: backdropParallaxY, scale: backdropParallaxScale }
           }
           className="absolute inset-[-5%] will-change-transform"
         >
@@ -370,8 +378,12 @@ export const CinematicHeroBackdrop: React.FC<{
                       decoding="async"
                       fetchPriority={idx === 0 ? 'high' : 'low'}
                       referrerPolicy="no-referrer"
-                      onLoad={() => setLoadedSrcs((prev) => ({ ...prev, [slide.src]: true }))}
-                      onError={() => setFailedSrcs((prev) => ({ ...prev, [slide.src]: true }))}
+                      onLoad={() =>
+                        setLoadedSrcs((prev) => ({ ...prev, [slide.src]: true }))
+                      }
+                      onError={() =>
+                        setFailedSrcs((prev) => ({ ...prev, [slide.src]: true }))
+                      }
                       className={`w-full h-full object-cover ${
                         slide.objectPosition || 'object-[60%_24%]'
                       }`}
@@ -463,7 +475,9 @@ export const CinematicHeroBackdrop: React.FC<{
                   aria-label={`Show hero photograph ${idx + 1} of ${visibleSlides.length}`}
                   aria-pressed={isSelected}
                   className={`relative h-1.5 rounded-full overflow-hidden transition-all duration-500 cursor-pointer ${
-                    isSelected ? 'w-8 bg-white/30' : 'w-2.5 bg-white/35 hover:bg-white/65'
+                    isSelected
+                      ? 'w-8 bg-white/30'
+                      : 'w-2.5 bg-white/35 hover:bg-white/65'
                   }`}
                 >
                   {isSelected && !shouldReduceMotion && (
@@ -493,7 +507,11 @@ export const ParallaxHeroImage: React.FC<{
   src: string;
   alt?: string;
 }> = ({ src, alt = '' }) => {
-  return <CinematicHeroBackdrop slides={[{ src, alt, objectPosition: 'object-right' }]} />;
+  return (
+    <CinematicHeroBackdrop
+      slides={[{ src, alt, objectPosition: 'object-right' }]}
+    />
+  );
 };
 
 export const PageTransition: React.FC<{

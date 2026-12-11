@@ -12,7 +12,7 @@ export function requireRoles(...allowedRoles: StaffRole[]) {
       return;
     }
 
-    if (req.user.role === 'user' || !allowedRoles.includes(req.user.role)) {
+    if (!allowedRoles.includes(req.user.role)) {
       sendError(res, 403, 'FORBIDDEN', 'You do not have permission to perform this action');
       return;
     }

@@ -81,8 +81,14 @@ const QUESTIONS_EXTERNAL_IMAGE_URL =
   'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQeFxQ47-NXo0h7Efc7iC17BZELPwYy0LaO95rreJnr4Q&s=10';
 
 export const HomePage: React.FC = () => {
-  const { language, confirmLanguage, languageConfirmed, lowBandwidthMode, isAuthenticated, t } =
-    useAppState();
+  const {
+    language,
+    confirmLanguage,
+    languageConfirmed,
+    lowBandwidthMode,
+    isAuthenticated,
+    t,
+  } = useAppState();
   const [showOtherNotice, setShowOtherNotice] = useState(false);
 
   const supportCategories: {
@@ -428,13 +434,14 @@ export const HomePage: React.FC = () => {
                 className="w-full group rounded-3xl bg-[#D6B879] text-[#30243C] p-7 hover:bg-white hover:-translate-y-1 transition-all flex flex-col justify-between"
               >
                 <div>
-                  <p className="text-xs font-bold text-[#563477]">Shared Reflections · Demo</p>
+                  <p className="text-xs font-bold text-[#563477]">
+                    Shared Reflections · Demo
+                  </p>
                   <h3 className="mt-3 text-xl font-extrabold">
                     Read Stories &amp; Advice From Other Girls
                   </h3>
                   <p className="mt-2.5 text-sm text-[#30243C]/85 leading-relaxed">
-                    Explore reviewed demonstration stories shared to inspire hope and understanding,
-                    or share your own anonymously.
+                    Explore reviewed demonstration stories shared to inspire hope and understanding, or share your own anonymously.
                   </p>
                 </div>
                 <span className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#30243C]">
@@ -472,11 +479,7 @@ export const HomePage: React.FC = () => {
               </div>
             </SlideIn>
 
-            <SlideIn
-              direction="right"
-              delay={0.12}
-              className="lg:col-span-7 flex flex-col justify-center"
-            >
+            <SlideIn direction="right" delay={0.12} className="lg:col-span-7 flex flex-col justify-center">
               <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#563477] dark:text-[#C5A9DF] tracking-wide">
                 <Lock className="h-4 w-4" aria-hidden="true" />
                 <span>03 · Privacy by Design</span>
@@ -534,10 +537,7 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch rounded-[2rem] bg-[#F4EFF8]/65 dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-6 sm:p-10">
-              <SlideIn
-                direction="left"
-                className="lg:col-span-7 flex flex-col justify-center space-y-4"
-              >
+              <SlideIn direction="left" className="lg:col-span-7 flex flex-col justify-center space-y-4">
                 <p className="text-xs font-semibold text-[#563477] dark:text-[#C5A9DF] tracking-wide">
                   04 · Community Solidarity
                 </p>
@@ -547,8 +547,7 @@ export const HomePage: React.FC = () => {
                   </h2>
                 </TextReveal>
                 <p className="text-sm sm:text-base text-[#30243C]/80 dark:text-[#C2B8CB] leading-relaxed max-w-xl">
-                  Whether you want to ask a private question without giving your name or read
-                  reviewed stories from other girls, every pathway respects your privacy.
+                  Whether you want to ask a private question without giving your name or read reviewed stories from other girls, every pathway respects your privacy.
                 </p>
                 <div className="pt-2 flex flex-wrap gap-3">
                   <Link

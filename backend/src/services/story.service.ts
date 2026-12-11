@@ -8,7 +8,6 @@ export async function createStory(input: {
   content: string;
   purpose: StoryPurpose;
   language: 'am' | 'om' | 'en';
-  userId: string;
 }) {
   const removalToken = generateRemovalToken();
   const removalTokenHash = hashSensitiveToken(removalToken);
@@ -17,7 +16,6 @@ export async function createStory(input: {
     content: input.content,
     purpose: input.purpose,
     language: input.language,
-    authorId: new Types.ObjectId(input.userId),
     status: 'pending',
     removalTokenHash,
   });
@@ -55,7 +53,11 @@ export async function moderateStory(
     throw new AppError(400, 'INVALID_ID', 'Invalid story identifier');
   }
 
-  const story = await Story.findByIdAndUpdate(id, { status, moderationNote }, { new: true })
+  const story = await Story.findByIdAndUpdate(
+    id,
+    { status, moderationNote },
+    { new: true },
+  )
     .select('-removalTokenHash')
     .lean();
 

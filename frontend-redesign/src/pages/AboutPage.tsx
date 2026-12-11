@@ -21,13 +21,10 @@ export const AboutPage: React.FC = () => {
               Why Her Voice Exists
             </h2>
             <p className="text-base text-[#30243C]/80 dark:text-[#C2B8CB] leading-relaxed">
-              Many survivors and young women hesitate to reach out because of stigma, fear of rumors
-              on shared devices, or uncertainty about what happens after speaking up.
+              Many survivors and young women hesitate to reach out because of stigma, fear of rumors on shared devices, or uncertainty about what happens after speaking up.
             </p>
             <p className="text-base text-[#30243C]/80 dark:text-[#C2B8CB] leading-relaxed">
-              Her Voice addresses those barriers with plain language, audio guidance, multilingual
-              access, and strict explicit-consent referrals so every user stays in control of her
-              own choices.
+              Her Voice addresses those barriers with plain language, audio guidance, multilingual access, and strict explicit-consent referrals so every user stays in control of her own choices.
             </p>
           </div>
 
@@ -60,9 +57,7 @@ export const AboutPage: React.FC = () => {
           ].map((pillar) => (
             <StaggerItem key={pillar.title} className="flex">
               <div className="w-full rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-6 hv-card-shadow hv-card-shadow-hover hover:-translate-y-1 transition-all">
-                <h2 className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA]">
-                  {pillar.title}
-                </h2>
+                <h2 className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA]">{pillar.title}</h2>
                 <p className="mt-2 text-sm text-[#30243C]/80 dark:text-[#C2B8CB] leading-relaxed">
                   {pillar.body}
                 </p>

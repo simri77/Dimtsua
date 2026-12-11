@@ -1,6 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, List, Map as MapIcon, MapPin, Phone, Search, ShieldOff } from 'lucide-react';
+import {
+  ArrowRight,
+  List,
+  Map as MapIcon,
+  MapPin,
+  Phone,
+  Search,
+  ShieldOff,
+} from 'lucide-react';
 import { motion } from 'motion/react';
 import { DEMO_ORGANIZATIONS } from '../data/organizations';
 import { Organization, SupportCategory } from '../types';
@@ -22,16 +30,20 @@ export const FindHelpPage: React.FC = () => {
 
   const [locationQuery, setLocationQuery] = useState('');
   const [serviceFilter, setServiceFilter] = useState<'All' | SupportCategory>(
-    SERVICE_FILTERS.includes(initialService) ? initialService : 'All',
+    SERVICE_FILTERS.includes(initialService) ? initialService : 'All'
   );
   const [languageFilter, setLanguageFilter] = useState('All');
   const [noLocationShare, setNoLocationShare] = useState(true);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
-  const [selectedMapOrg, setSelectedMapOrg] = useState<Organization | null>(DEMO_ORGANIZATIONS[0]);
+  const [selectedMapOrg, setSelectedMapOrg] = useState<Organization | null>(
+    DEMO_ORGANIZATIONS[0]
+  );
 
   const availableLanguages = useMemo(() => {
     const set = new Set<string>();
-    DEMO_ORGANIZATIONS.forEach((org) => org.languagesSupported.forEach((lang) => set.add(lang)));
+    DEMO_ORGANIZATIONS.forEach((org) =>
+      org.languagesSupported.forEach((lang) => set.add(lang))
+    );
     return ['All', ...Array.from(set)];
   }, []);
 
@@ -45,10 +57,12 @@ export const FindHelpPage: React.FC = () => {
         org.areaDescription.toLowerCase().includes(q) ||
         org.name.toLowerCase().includes(q);
 
-      const matchesService = serviceFilter === 'All' || org.serviceCategory === serviceFilter;
+      const matchesService =
+        serviceFilter === 'All' || org.serviceCategory === serviceFilter;
 
       const matchesLanguage =
-        languageFilter === 'All' || org.languagesSupported.includes(languageFilter);
+        languageFilter === 'All' ||
+        org.languagesSupported.includes(languageFilter);
 
       return matchesQuery && matchesService && matchesLanguage;
     });
@@ -92,9 +106,7 @@ export const FindHelpPage: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
         <div className="rounded-2xl bg-white dark:bg-[#2B2036] border border-[#D6B879] dark:border-[#D6B879]/65 px-4 py-3.5 text-xs sm:text-sm text-[#30243C] dark:text-[#F8F5FA]">
-          <strong>Demonstration Directory Only:</strong> All organizations, phone numbers, and
-          verification entries below are fictional sample data for this frontend prototype. They do
-          not represent real Ethiopian support contacts or live verification.
+          <strong>Demonstration Directory Only:</strong> All organizations, phone numbers, and verification entries below are fictional sample data for this frontend prototype. They do not represent real Ethiopian support contacts or live verification.
         </div>
 
         {/* Search & Privacy Controls */}
@@ -203,11 +215,8 @@ export const FindHelpPage: React.FC = () => {
         {/* Results Count */}
         <div className="flex items-center justify-between text-sm text-[#30243C]/80 dark:text-[#C2B8CB]">
           <p className="tabular-nums">
-            Showing{' '}
-            <strong className="text-[#30243C] dark:text-[#F8F5FA]">
-              {filteredOrganizations.length}
-            </strong>{' '}
-            demonstration {filteredOrganizations.length === 1 ? 'organization' : 'organizations'}
+            Showing <strong className="text-[#30243C] dark:text-[#F8F5FA]">{filteredOrganizations.length}</strong> demonstration{' '}
+            {filteredOrganizations.length === 1 ? 'organization' : 'organizations'}
           </p>
           {(locationQuery || serviceFilter !== 'All' || languageFilter !== 'All') && (
             <button
@@ -231,8 +240,7 @@ export const FindHelpPage: React.FC = () => {
               No demonstration organizations match those filters
             </p>
             <p className="mt-2 text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
-              Try clearing the town search or selecting &ldquo;All&rdquo; for service type and
-              language.
+              Try clearing the town search or selecting &ldquo;All&rdquo; for service type and language.
             </p>
           </div>
         ) : viewMode === 'map' ? (
@@ -259,34 +267,13 @@ export const FindHelpPage: React.FC = () => {
                     className="fill-white dark:fill-[#2B2036] stroke-[#A98BCB]"
                     strokeWidth="0.9"
                   />
-                  <text
-                    x="48"
-                    y="24"
-                    fontSize="3.2"
-                    className="fill-[#30243C] dark:fill-[#C2B8CB]"
-                    opacity="0.55"
-                    textAnchor="middle"
-                  >
+                  <text x="48" y="24" fontSize="3.2" className="fill-[#30243C] dark:fill-[#C2B8CB]" opacity="0.55" textAnchor="middle">
                     Northern Region (Demo)
                   </text>
-                  <text
-                    x="50"
-                    y="50"
-                    fontSize="3.2"
-                    className="fill-[#30243C] dark:fill-[#C2B8CB]"
-                    opacity="0.55"
-                    textAnchor="middle"
-                  >
+                  <text x="50" y="50" fontSize="3.2" className="fill-[#30243C] dark:fill-[#C2B8CB]" opacity="0.55" textAnchor="middle">
                     Central Oromia (Demo)
                   </text>
-                  <text
-                    x="49"
-                    y="81"
-                    fontSize="3.2"
-                    className="fill-[#30243C] dark:fill-[#C2B8CB]"
-                    opacity="0.55"
-                    textAnchor="middle"
-                  >
+                  <text x="49" y="81" fontSize="3.2" className="fill-[#30243C] dark:fill-[#C2B8CB]" opacity="0.55" textAnchor="middle">
                     Southern Region (Demo)
                   </text>
                 </svg>
@@ -347,15 +334,11 @@ export const FindHelpPage: React.FC = () => {
                         <dd>{selectedMapOrg.languagesSupported.join(' · ')}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-[#30243C]/60 dark:text-[#C2B8CB]">
-                          Contact (Demo)
-                        </dt>
+                        <dt className="text-xs text-[#30243C]/60 dark:text-[#C2B8CB]">Contact (Demo)</dt>
                         <dd>{selectedMapOrg.contactPhone}</dd>
                       </div>
                       <div>
-                        <dt className="text-xs text-[#30243C]/60 dark:text-[#C2B8CB]">
-                          Last checked
-                        </dt>
+                        <dt className="text-xs text-[#30243C]/60 dark:text-[#C2B8CB]">Last checked</dt>
                         <dd className="tabular-nums">{selectedMapOrg.lastCheckedDate}</dd>
                       </div>
                     </dl>
@@ -371,7 +354,7 @@ export const FindHelpPage: React.FC = () => {
                     </Link>
                     <Link
                       to={`/need-help?orgId=${selectedMapOrg.id}&type=${encodeURIComponent(
-                        selectedMapOrg.serviceCategory,
+                        selectedMapOrg.serviceCategory
                       )}`}
                       className="min-h-[46px] px-4 py-2.5 rounded-xl border border-[#A98BCB] dark:border-[#A98BCB]/40 text-[#563477] dark:text-[#F8F5FA] text-sm font-semibold hover:bg-[#F4EFF8] dark:hover:bg-[#3A2C4A] transition-colors inline-flex items-center justify-center"
                     >
@@ -402,19 +385,13 @@ export const FindHelpPage: React.FC = () => {
 
                     <div className="mt-3 space-y-1.5 text-sm text-[#30243C]/80 dark:text-[#C2B8CB]">
                       <p className="inline-flex items-center gap-2">
-                        <MapPin
-                          className="h-4 w-4 text-[#563477] dark:text-[#C5A9DF] shrink-0"
-                          aria-hidden="true"
-                        />
+                        <MapPin className="h-4 w-4 text-[#563477] dark:text-[#C5A9DF] shrink-0" aria-hidden="true" />
                         <span>
                           {org.town}, {org.region} — {org.areaDescription}
                         </span>
                       </p>
                       <p className="inline-flex items-center gap-2">
-                        <Phone
-                          className="h-4 w-4 text-[#563477] dark:text-[#C5A9DF] shrink-0"
-                          aria-hidden="true"
-                        />
+                        <Phone className="h-4 w-4 text-[#563477] dark:text-[#C5A9DF] shrink-0" aria-hidden="true" />
                         <span>{org.contactPhone}</span>
                       </p>
                     </div>
@@ -440,7 +417,7 @@ export const FindHelpPage: React.FC = () => {
                     </Link>
                     <Link
                       to={`/need-help?orgId=${org.id}&type=${encodeURIComponent(
-                        org.serviceCategory,
+                        org.serviceCategory
                       )}`}
                       className="text-sm font-semibold text-[#563477] dark:text-[#C5A9DF] hover:underline underline-offset-4"
                     >

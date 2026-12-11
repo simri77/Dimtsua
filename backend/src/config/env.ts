@@ -40,9 +40,7 @@ const envSchema = z.object({
   MONGODB_URI: isTestEnv
     ? z.string().min(1).default('mongodb://localhost:27017/her_voice_test')
     : z
-        .string({
-          required_error: 'Required. Provide a MongoDB URI (mongodb://... or mongodb+srv://...)',
-        })
+        .string({ required_error: 'Required. Provide a MongoDB URI (mongodb://... or mongodb+srv://...)' })
         .min(1, 'Cannot be empty. Provide a MongoDB URI (mongodb://... or mongodb+srv://...)'),
   CORS_ORIGINS: z.string().default('http://localhost:5173'),
   JWT_ACCESS_SECRET: isTestEnv
@@ -81,9 +79,7 @@ if (!parsed.success) {
     const key = issue.path.join('.') || 'ENV';
     console.error(`  - ${key}: ${issue.message}`);
   }
-  console.error(
-    '\nCompare your backend/.env against backend/.env.example and fix the fields above.\n',
-  );
+  console.error('\nCompare your backend/.env against backend/.env.example and fix the fields above.\n');
   process.exit(1);
 }
 

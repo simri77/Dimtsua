@@ -6,7 +6,7 @@ node_modules/
 # Builds
 dist/
 build/
-frontend-redesign/dev-dist/
+frontend/dev-dist/
 
 # Env files
 .env
