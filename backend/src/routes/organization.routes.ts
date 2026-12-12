@@ -11,9 +11,31 @@ router.get(
   validate({ query: orgController.listOrganizationsQuerySchema }),
   orgController.listPublicOrganizations,
 );
-router.post('/apply', publicSubmitLimiter, applicationController.submitApplication);
+router.post(
+  '/apply',
+  publicSubmitLimiter,
+  validate({ body: applicationController.organizationApplicationSchema }),
+  applicationController.submitApplication,
+);
 
-router.get('/application/:id', applicationController.getApplicationStatus);
+router.get(
+  '/application/:id',
+  validate({
+    params: applicationController.applicationParamSchema,
+    query: applicationController.referenceTokenQuerySchema,
+  }),
+  applicationController.getApplicationStatus,
+);
+router.put(
+  '/application/:id',
+  publicSubmitLimiter,
+  validate({
+    params: applicationController.applicationParamSchema,
+    query: applicationController.referenceTokenQuerySchema,
+    body: applicationController.reapplyOrganizationApplicationSchema,
+  }),
+  applicationController.reapplyApplication,
+);
 
 router.get('/:id', orgController.getPublicOrganization);
 

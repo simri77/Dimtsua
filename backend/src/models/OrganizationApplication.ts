@@ -16,6 +16,16 @@ export interface IOrganizationApplication extends Document {
     name?: string;
     position?: string;
   };
+  verificationDocs: string[];
+  region?: string;
+  city?: string;
+  location?: {
+    type: 'Point';
+    coordinates: [number, number];
+  };
+  operatingHours?: string;
+  organizationId?: Types.ObjectId;
+  adminNote?: string;
   status: OrganizationApplicationStatus;
   reviewedAt: Date | null;
   reviewedBy?: Types.ObjectId;
@@ -102,6 +112,22 @@ const organizationApplicationSchema = new Schema<IOrganizationApplication>(
       name: { type: String, trim: true, maxlength: 100 },
       position: { type: String, trim: true, maxlength: 100 },
     },
+    verificationDocs: { type: [String], default: [] },
+    region: { type: String, trim: true, maxlength: 100 },
+    city: { type: String, trim: true, maxlength: 100 },
+    location: {
+      type: { type: String, enum: ['Point'] },
+      coordinates: {
+        type: [Number],
+        validate: {
+          validator: (coords: number[]) => coords.length === 2,
+          message: 'GeoJSON point must contain [longitude, latitude]',
+        },
+      },
+    },
+    operatingHours: { type: String, trim: true, maxlength: 200 },
+    organizationId: { type: Schema.Types.ObjectId, ref: 'Organization', default: undefined },
+    adminNote: { type: String, trim: true, maxlength: 1000 },
     status: {
       type: String,
       enum: ['pending', 'approved', 'rejected'],
@@ -114,7 +140,13 @@ const organizationApplicationSchema = new Schema<IOrganizationApplication>(
   { timestamps: true },
 );
 
-organizationApplicationSchema.index({ email: 1 }, { unique: true });
+organizationApplicationSchema.index(
+  { email: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: { $in: ['pending', 'approved'] } },
+  },
+);
 organizationApplicationSchema.index({ referenceTokenHash: 1 }, { unique: true, sparse: true });
 organizationApplicationSchema.index({ status: 1, createdAt: -1 });
 

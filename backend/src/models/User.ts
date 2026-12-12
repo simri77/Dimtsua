@@ -9,6 +9,7 @@ export interface IUser extends Document {
   role: UserRole;
   organizationId?: Types.ObjectId;
   isActive: boolean;
+  mustChangePassword: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -29,6 +30,7 @@ const userSchema = new Schema<IUser>(
       required: false,
     },
     isActive: { type: Boolean, default: true },
+    mustChangePassword: { type: Boolean, default: false },
   },
   {
     timestamps: true,

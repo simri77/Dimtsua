@@ -10,7 +10,12 @@ export const ORGANIZATION_SERVICES = [
 ] as const;
 
 export type OrganizationService = (typeof ORGANIZATION_SERVICES)[number];
-export type OrganizationStatus = 'pending' | 'approved' | 'rejected';
+export type OrganizationStatus =
+  | 'pending'
+  | 'approved'
+  | 'rejected'
+  | 'verified'
+  | 'suspended';
 
 export interface IOrganization extends Document {
   name?: string;
@@ -133,7 +138,7 @@ const organizationSchema = new Schema<IOrganization>(
     verificationDocs: { type: [String], default: [] },
     status: {
       type: String,
-      enum: ['pending', 'approved', 'rejected'],
+      enum: ['pending', 'approved', 'rejected', 'verified', 'suspended'],
       default: 'pending',
     },
     lastCheckedAt: { type: Date },

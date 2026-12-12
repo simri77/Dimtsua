@@ -1,7 +1,12 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AppError } from '../middleware/errorHandler.js';
-import { getStaffProfile, loginStaff, refreshStaffSession } from '../services/auth.service.js';
+import {
+  changeStaffPassword,
+  getStaffProfile,
+  loginStaff,
+  refreshStaffSession,
+} from '../services/auth.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { getAuthCookieOptions } from '../utils/jwt.js';
 import { sendSuccess } from '../utils/response.js';
@@ -49,4 +54,18 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
   }
   const profile = await getStaffProfile(req.user.id);
   sendSuccess(res, { user: profile });
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(8),
+  newPassword: z.string().min(10),
+});
+
+export const changePassword = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+  }
+  const { currentPassword, newPassword } = req.body as z.infer<typeof changePasswordSchema>;
+  const result = await changeStaffPassword(req.user.id, currentPassword, newPassword);
+  sendSuccess(res, result);
 });

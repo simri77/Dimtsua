@@ -41,8 +41,14 @@ const envSchema = z.object({
     ? z.string().min(1).default('mongodb://localhost:27017/her_voice_test')
     : z
         .string({ required_error: 'Required. Provide a MongoDB URI (mongodb://... or mongodb+srv://...)' })
-        .min(1, 'Cannot be empty. Provide a MongoDB URI (mongodb://... or mongodb+srv://...)'),
-  CORS_ORIGINS: z.string().default('http://localhost:5173'),
+        .min(1, 'Cannot be empty. Provide a MongoDB URI (mongodb://... or mongodb+srv://...)')
+        .refine((uri) => uri.startsWith('mongodb+srv://'), {
+          message: 'MONGODB_URI must use mongodb+srv:// for MongoDB Atlas',
+        }),
+  CORS_ORIGINS: z
+    .string()
+    .default('http://localhost:5173,http://localhost:5174,http://localhost:5175'),
+  ORGANIZER_PORTAL_URL: z.string().url().default('http://localhost:5175/login'),
   JWT_ACCESS_SECRET: isTestEnv
     ? z.string().min(16).default('test-only-access-secret-min-16-chars')
     : z

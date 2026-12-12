@@ -3,6 +3,7 @@ import { AppError } from '../middleware/errorHandler.js';
 import { OrganizationApplication } from '../models/OrganizationApplication.js';
 import { Organization } from '../models/Organization.js';
 import { generateRemovalToken, hashSensitiveToken } from '../utils/crypto.js';
+import { env } from '../config/env.js';
 
 export interface OrganizationApplicationInput {
   organizationName: string;
@@ -17,6 +18,14 @@ export interface OrganizationApplicationInput {
     name?: string;
     position?: string;
   };
+  verificationDocs?: string[];
+  region?: string;
+  city?: string;
+  location?: {
+    type: 'Point';
+    coordinates: [number, number];
+  };
+  operatingHours?: string;
 }
 
 export async function submitOrganizationApplication(input: OrganizationApplicationInput) {
@@ -87,12 +96,85 @@ export async function getOrganizationApplicationStatus(id: string, referenceToke
     throw new AppError(404, 'APPLICATION_NOT_FOUND', 'Application not found');
   }
 
-  return {
+  const result: Record<string, unknown> = {
     applicationId: application._id.toString(),
     organizationName: application.organizationName,
     status: application.status,
     reviewedAt: application.reviewedAt,
     rejectionReason: application.rejectionReason,
+    createdAt: application.createdAt,
+  };
+  if (application.status === 'approved') {
+    result.portalUrl = env.ORGANIZER_PORTAL_URL;
+  }
+  return result;
+}
+
+export async function reapplyOrganizationApplication(
+  id: string,
+  referenceToken: string,
+  input: OrganizationApplicationInput,
+) {
+  if (!Types.ObjectId.isValid(id)) {
+    throw new AppError(400, 'INVALID_ID', 'Invalid application identifier');
+  }
+  if (!referenceToken?.trim()) {
+    throw new AppError(400, 'REFERENCE_REQUIRED', 'Application reference token is required');
+  }
+
+  const referenceTokenHash = hashSensitiveToken(referenceToken);
+  const application = await OrganizationApplication.findOne({
+    _id: id,
+    referenceTokenHash,
+  });
+  if (!application) {
+    throw new AppError(404, 'APPLICATION_NOT_FOUND', 'Application not found');
+  }
+  if (application.status !== 'rejected') {
+    throw new AppError(
+      409,
+      'APPLICATION_NOT_REJECTED',
+      'Only rejected applications can be updated',
+    );
+  }
+
+  const email = input.email.trim().toLowerCase();
+  const existingOrganization = await Organization.findOne({
+    email,
+    _id: { $ne: application.organizationId ?? undefined },
+  }).lean();
+  if (existingOrganization) {
+    throw new AppError(
+      409,
+      'EMAIL_ALREADY_REGISTERED',
+      'An organization with this email already exists',
+    );
+  }
+
+  const conflictingApplication = await OrganizationApplication.findOne({
+    _id: { $ne: application._id },
+    email,
+    status: { $in: ['pending', 'approved'] },
+  }).lean();
+  if (conflictingApplication) {
+    throw new AppError(
+      409,
+      'APPLICATION_EXISTS',
+      'An application with this email already exists',
+    );
+  }
+
+  Object.assign(application, { ...input, email, status: 'pending', rejectionReason: null });
+  application.reviewedAt = null;
+  application.reviewedBy = undefined;
+  await application.save();
+
+  return {
+    applicationId: application._id.toString(),
+    organizationName: application.organizationName,
+    status: application.status,
+    reviewedAt: application.reviewedAt,
+    rejectionReason: null,
     createdAt: application.createdAt,
   };
 }
