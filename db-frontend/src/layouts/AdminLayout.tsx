@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAdminSession, useLogoutMutation } from '../api/hooks';
+import { useAdminSession, useApplications, useLogoutMutation } from '../api/hooks';
 import { setAppLanguage } from '../i18n';
 
 export function AdminLayout() {
@@ -9,6 +9,7 @@ export function AdminLayout() {
   const navigate = useNavigate();
   const { data: user } = useAdminSession();
   const logoutMutation = useLogoutMutation();
+  const { data: pendingApplications } = useApplications({ status: 'pending', page: 1, limit: 1 });
 
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
@@ -19,9 +20,10 @@ export function AdminLayout() {
     setAppLanguage(lang);
   };
 
-  const navItems = [
+  const navItems: { path: string; key: string; badge?: number }[] = [
     { path: '/', key: 'nav.dashboard' },
     { path: '/organizations', key: 'nav.organizations' },
+    { path: '/applications', key: 'nav.applications', badge: pendingApplications?.pagination.total },
     { path: '/stories', key: 'nav.stories' },
     { path: '/questions', key: 'nav.questions' },
     { path: '/materials', key: 'nav.materials' },
@@ -80,7 +82,17 @@ export function AdminLayout() {
                             : 'text-fg-secondary hover:bg-surface hover:text-fg'
                         }`}
                       >
-                        {t(item.key)}
+                        <span className="flex items-center justify-between gap-2">
+                          {t(item.key)}
+                          {item.badge ? (
+                            <span
+                              className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold text-white"
+                              aria-label={`${item.badge} ${t('applications.pendingCount')}`}
+                            >
+                              {item.badge}
+                            </span>
+                          ) : null}
+                        </span>
                       </Link>
                     </li>
                   );

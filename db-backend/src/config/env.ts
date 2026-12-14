@@ -58,6 +58,7 @@ const envSchema = z.object({
   SEED_ADMIN_EMAIL: z.string().trim().email().optional(),
   SEED_ADMIN_PASSWORD: z.string().trim().min(8).optional(),
   ORG_RECHECK_DAYS: z.coerce.number().int().min(1).default(90),
+  ORGANIZER_PORTAL_URL: z.string().url().default('http://localhost:5175/login'),
   TOKEN_HASH_PEPPER: isTestEnv
     ? z.string().min(8).default('test-pepper-min-8')
     : z

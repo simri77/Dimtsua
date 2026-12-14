@@ -35,6 +35,53 @@ export interface Organization {
   updatedAt: string;
 }
 
+export interface OrganizationApplication {
+  id: string;
+  organizationName: string;
+  email: string;
+  phone: string;
+  organizationType: string;
+  description: string;
+  address: string;
+  servicesOffered: string[];
+  languages: string[];
+  contactPerson?: { name?: string; position?: string };
+  verificationDocs: string[];
+  region?: string;
+  city?: string;
+  location?: { type: 'Point'; coordinates: [number, number] };
+  operatingHours?: string;
+  organizationId?: string;
+  adminNote?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewedAt?: string | null;
+  rejectionReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type OrganizationApplicationRow = Pick<
+  OrganizationApplication,
+  | 'id'
+  | 'organizationName'
+  | 'email'
+  | 'phone'
+  | 'organizationType'
+  | 'city'
+  | 'region'
+  | 'status'
+  | 'createdAt'
+>;
+
+export interface ApplicationApprovalResult {
+  applicationId: string;
+  organizationId: string;
+  userId: string;
+  status: 'approved';
+  temporaryPassword: string;
+  organizerPortalUrl: string;
+}
+
 export interface Story {
   id: string;
   content: string;
@@ -229,6 +276,71 @@ export function useOrganization(id: string) {
       return res.data.data!;
     },
     enabled: !!id,
+  });
+}
+
+export function useApplications(params: {
+  page?: number;
+  limit?: number;
+  status?: OrganizationApplication['status'];
+  search?: string;
+}) {
+  return useQuery({
+    queryKey: ['applications', params],
+    queryFn: async () => {
+      const res = await apiClient.get<
+        ApiEnvelope<{
+          applications: OrganizationApplicationRow[];
+          pagination: PaginatedResponse<OrganizationApplication>['pagination'];
+        }>
+      >('/applications', { params });
+      return res.data.data!;
+    },
+  });
+}
+
+export function useApplication(id: string) {
+  return useQuery({
+    queryKey: ['applications', id],
+    queryFn: async () => {
+      const res = await apiClient.get<ApiEnvelope<OrganizationApplication>>(`/applications/${id}`);
+      return res.data.data!;
+    },
+    enabled: !!id,
+  });
+}
+
+export function useApproveApplicationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const res = await apiClient.patch<ApiEnvelope<ApplicationApprovalResult>>(
+        `/applications/${id}/approve`,
+      );
+      return res.data.data!;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['applications'] });
+      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      queryClient.invalidateQueries({ queryKey: ['stats'] });
+    },
+  });
+}
+
+export function useRejectApplicationMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, reason }: { id: string; reason: string }) => {
+      const res = await apiClient.patch<ApiEnvelope<{ applicationId: string; status: string }>>(
+        `/applications/${id}/reject`,
+        { reason },
+      );
+      return res.data.data!;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['applications'] });
+      queryClient.invalidateQueries({ queryKey: ['stats'] });
+    },
   });
 }
 

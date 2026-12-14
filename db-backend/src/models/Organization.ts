@@ -15,18 +15,27 @@ export type OrganizationStatus = 'pending' | 'verified' | 'rejected' | 'suspende
 
 export interface IOrganization extends Document {
   name: string;
+  email?: string;
+  phone?: string;
+  organizationType?: string;
   description: string;
   services: OrganizationService[];
+  servicesOffered?: string[];
+  languages?: string[];
+  contactPerson?: {
+    name?: string;
+    position?: string;
+  };
   location: {
-    region: string;
-    city: string;
+    region?: string;
+    city?: string;
     address: string;
-    point: {
+    point?: {
       type: 'Point';
       coordinates: [number, number]; // [lng, lat]
     };
   };
-  operatingHours: string;
+  operatingHours?: string;
   contacts: {
     phone?: string;
     hotline?: string;
@@ -43,30 +52,34 @@ export interface IOrganization extends Document {
 const organizationSchema = new Schema<IOrganization>(
   {
     name: { type: String, required: true, trim: true, maxlength: 200 },
+    email: { type: String, trim: true, lowercase: true, maxlength: 254 },
+    phone: { type: String, trim: true, maxlength: 40 },
+    organizationType: { type: String, trim: true, maxlength: 100 },
     description: { type: String, required: true, trim: true, maxlength: 2000 },
     services: {
       type: [String],
       enum: ORGANIZATION_SERVICES,
-      required: true,
-      validate: {
-        validator: (val: string[]) => Array.isArray(val) && val.length > 0,
-        message: 'At least one service must be specified',
-      },
+      default: [],
+    },
+    servicesOffered: { type: [String], default: [] },
+    languages: { type: [String], default: [] },
+    contactPerson: {
+      name: { type: String, trim: true, maxlength: 100 },
+      position: { type: String, trim: true, maxlength: 100 },
     },
     location: {
-      region: { type: String, required: true, trim: true },
-      city: { type: String, required: true, trim: true },
+      region: { type: String, trim: true },
+      city: { type: String, trim: true },
       address: { type: String, required: true, trim: true },
       point: {
         type: {
           type: String,
           enum: ['Point'],
           default: 'Point',
-          required: true,
         },
         coordinates: {
           type: [Number], // [longitude, latitude]
-          required: true,
+          default: undefined,
           validate: {
             validator: (coords: number[]) => coords.length === 2,
             message: 'GeoJSON point must contain [longitude, latitude]',
@@ -74,7 +87,7 @@ const organizationSchema = new Schema<IOrganization>(
         },
       },
     },
-    operatingHours: { type: String, required: true, trim: true },
+    operatingHours: { type: String, trim: true },
     contacts: {
       phone: { type: String, trim: true },
       hotline: { type: String, trim: true },
@@ -97,5 +110,6 @@ const organizationSchema = new Schema<IOrganization>(
 organizationSchema.index({ 'location.point': '2dsphere' });
 organizationSchema.index({ status: 1, 'location.city': 1 });
 organizationSchema.index({ status: 1, services: 1 });
+organizationSchema.index({ email: 1 }, { unique: true, sparse: true });
 
 export const Organization = mongoose.model<IOrganization>('Organization', organizationSchema);

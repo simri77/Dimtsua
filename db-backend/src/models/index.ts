@@ -6,3 +6,8 @@ export { Question, type IQuestion, type QuestionStatus } from './Question.js';
 export { AuditLog, type IAuditLog } from './AuditLog.js';
 export { SafetyReport, type ISafetyReport, type SafetyReportType, type SafetyReportTarget, type SafetyReportStatus } from './SafetyReport.js';
 export { Material, type IMaterial, type MaterialCategory, type MaterialStatus } from './Material.js';
+export {
+  OrganizationApplication,
+  type IOrganizationApplication,
+  type OrganizationApplicationStatus,
+} from './OrganizationApplication.js';

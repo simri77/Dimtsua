@@ -16,6 +16,8 @@ import { SafetyReportDetailPage } from '../pages/SafetyReportDetailPage';
 import { UsersPage } from '../pages/UsersPage';
 import { AuditLogsPage } from '../pages/AuditLogsPage';
 import { MetricsPage } from '../pages/MetricsPage';
+import { ApplicationsPage } from '../pages/ApplicationsPage';
+import { ApplicationDetailPage } from '../pages/ApplicationDetailPage';
 
 export const router = createBrowserRouter([
   {
@@ -33,6 +35,8 @@ export const router = createBrowserRouter([
       { index: true, element: <DashboardPage /> },
       { path: 'organizations', element: <OrganizationsPage /> },
       { path: 'organizations/:id', element: <OrganizationDetailPage /> },
+      { path: 'applications', element: <ApplicationsPage /> },
+      { path: 'applications/:id', element: <ApplicationDetailPage /> },
       { path: 'stories', element: <StoriesPage /> },
       { path: 'stories/:id', element: <StoryDetailPage /> },
       { path: 'questions', element: <QuestionsPage /> },
