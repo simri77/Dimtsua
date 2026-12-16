@@ -2,7 +2,12 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AppError } from '../middleware/errorHandler.js';
 import { Question } from '../models/Question.js';
-import { answerQuestion, createQuestion, listAnsweredQuestions } from '../services/question.service.js';
+import {
+  answerQuestion,
+  createQuestion,
+  getQuestionByReferenceCode,
+  listAnsweredQuestions,
+} from '../services/question.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/response.js';
 
@@ -13,6 +18,10 @@ export const createQuestionSchema = z.object({
 
 export const listQuestionsQuerySchema = z.object({
   language: z.enum(['am', 'om', 'en']).optional(),
+});
+
+export const questionCodeParamSchema = z.object({
+  code: z.string().trim().min(4).max(32),
 });
 
 export const answerQuestionSchema = z.object({
@@ -32,8 +41,17 @@ export const getPublicQuestions = asyncHandler(async (req: Request, res: Respons
   sendSuccess(res, { questions });
 });
 
+export const getQuestionStatus = asyncHandler(async (req: Request, res: Response) => {
+  const { code } = req.params as z.infer<typeof questionCodeParamSchema>;
+  const question = await getQuestionByReferenceCode(code);
+  sendSuccess(res, { question });
+});
+
 export const adminListPendingQuestions = asyncHandler(async (_req: Request, res: Response) => {
-  const questions = await Question.find({ status: 'pending' }).sort({ createdAt: -1 }).limit(100).lean();
+  const questions = await Question.find({ status: 'pending' })
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .lean();
   sendSuccess(res, { questions });
 });
 
@@ -42,6 +60,11 @@ export const adminAnswerQuestion = asyncHandler(async (req: Request, res: Respon
     throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
   }
   const { answer, isGeneralInfoLabel } = req.body as z.infer<typeof answerQuestionSchema>;
-  const question = await answerQuestion(req.params.id ?? '', answer, req.user.id, isGeneralInfoLabel);
+  const question = await answerQuestion(
+    req.params.id ?? '',
+    answer,
+    req.user.id,
+    isGeneralInfoLabel,
+  );
   sendSuccess(res, { question });
 });

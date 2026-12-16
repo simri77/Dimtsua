@@ -5,6 +5,7 @@ import { useAppState } from '../context/AppStateContext';
 import { PageHeader } from '../components/PageHeader';
 import { PageTransition, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { LanguageCode, QuestionRecord, QuestionTopic } from '../types';
+import { ApiError, apiRequest } from '../api/client';
 
 const TOPICS: QuestionTopic[] = [
   'Understanding my rights',
@@ -16,7 +17,7 @@ const TOPICS: QuestionTopic[] = [
 ];
 
 export const AskQuestionPage: React.FC = () => {
-  const { language, submitAnonymousQuestion, findQuestionByCode } = useAppState();
+  const { language } = useAppState();
 
   const [topic, setTopic] = useState<QuestionTopic>('Understanding my rights');
   const [questionLang, setQuestionLang] = useState<LanguageCode>(language);
@@ -24,12 +25,13 @@ export const AskQuestionPage: React.FC = () => {
   const [formError, setFormError] = useState('');
   const [submittedQuestion, setSubmittedQuestion] = useState<QuestionRecord | null>(null);
   const [copied, setCopied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [lookupCode, setLookupCode] = useState('');
   const [lookupAttempted, setLookupAttempted] = useState(false);
   const [foundQuestion, setFoundQuestion] = useState<QuestionRecord | undefined>(undefined);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError('');
 
@@ -40,15 +42,71 @@ export const AskQuestionPage: React.FC = () => {
       return;
     }
 
-    const record = submitAnonymousQuestion(topic, questionLang, questionText);
-    setSubmittedQuestion(record);
-    setQuestionText('');
+    setIsSubmitting(true);
+    try {
+      const result = await apiRequest<{
+        id: string;
+        referenceCode: string;
+        status: 'pending';
+        createdAt: string;
+      }>('/api/questions', {
+        method: 'POST',
+        body: JSON.stringify({ text: questionText.trim(), language: questionLang }),
+      });
+      setSubmittedQuestion({
+        referenceCode: result.referenceCode,
+        topic,
+        language: questionLang,
+        questionText: questionText.trim(),
+        submittedAt: result.createdAt,
+        status: 'Pending review',
+      });
+      setQuestionText('');
+    } catch (error) {
+      setFormError(error instanceof ApiError ? error.message : 'Unable to submit the question.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleLookup = (e: React.FormEvent) => {
+  const [lookupError, setLookupError] = useState('');
+  const [lookupLoading, setLookupLoading] = useState(false);
+
+  const handleLookup = async (e: React.FormEvent) => {
     e.preventDefault();
     setLookupAttempted(true);
-    setFoundQuestion(findQuestionByCode(lookupCode));
+    setLookupError('');
+    setFoundQuestion(undefined);
+    if (!lookupCode.trim()) {
+      setLookupError('Enter a question reference code.');
+      return;
+    }
+    setLookupLoading(true);
+    try {
+      const result = await apiRequest<{
+        question: {
+          status: 'pending' | 'answered' | 'rejected';
+          language: LanguageCode;
+          answer?: string;
+          isGeneralInfoLabel: boolean;
+          createdAt: string;
+          updatedAt: string;
+        };
+      }>(`/api/questions/status/${encodeURIComponent(lookupCode.trim())}`);
+      setFoundQuestion({
+        referenceCode: lookupCode.trim(),
+        topic: 'Other',
+        language: result.question.language,
+        questionText: 'Anonymous question',
+        submittedAt: result.question.createdAt,
+        status: result.question.status === 'answered' ? 'Answered' : 'Pending review',
+        answerText: result.question.answer,
+      });
+    } catch (error) {
+      setLookupError(error instanceof ApiError ? error.message : 'Unable to check the question.');
+    } finally {
+      setLookupLoading(false);
+    }
   };
 
   const handleCopyCode = async (code: string) => {
@@ -193,10 +251,11 @@ export const AskQuestionPage: React.FC = () => {
 
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="min-h-[46px] px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#563477] to-[#30243C] dark:from-[#A98BCB] dark:to-[#8B6CB0] text-white dark:text-[#17121F] text-sm font-semibold hover:opacity-95 transition-opacity inline-flex items-center gap-2 cursor-pointer"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
-                <span>Submit Anonymously</span>
+                <span>{isSubmitting ? 'Submitting...' : 'Submit Anonymously'}</span>
               </button>
             </form>
           </section>
@@ -225,37 +284,22 @@ export const AskQuestionPage: React.FC = () => {
               />
               <button
                 type="submit"
+                disabled={lookupLoading}
                 className="w-full min-h-[46px] px-4 py-2 rounded-xl bg-[#30243C] dark:bg-[#A98BCB] text-white dark:text-[#17121F] text-sm font-semibold hover:bg-[#563477] dark:hover:bg-[#C5A9DF] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
-                <span>Check Answer</span>
+                <span>{lookupLoading ? 'Checking...' : 'Check Answer'}</span>
               </button>
             </form>
 
-            <div className="flex flex-wrap gap-2 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setLookupCode('Q-DEMO-319');
-                  setLookupAttempted(true);
-                  setFoundQuestion(findQuestionByCode('Q-DEMO-319'));
-                }}
-                className="px-3 py-1.5 rounded-lg bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 text-[#563477] dark:text-[#C5A9DF] font-medium hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] cursor-pointer"
+            {lookupError && (
+              <p
+                role="alert"
+                className="text-xs text-[#563477] dark:text-[#D6B879] rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] p-3"
               >
-                Try Q-DEMO-319
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setLookupCode('Q-DEMO-504');
-                  setLookupAttempted(true);
-                  setFoundQuestion(findQuestionByCode('Q-DEMO-504'));
-                }}
-                className="px-3 py-1.5 rounded-lg bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 text-[#563477] dark:text-[#C5A9DF] font-medium hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] cursor-pointer"
-              >
-                Try Q-DEMO-504
-              </button>
-            </div>
+                {lookupError}
+              </p>
+            )}
 
             {lookupAttempted && !foundQuestion && (
               <p className="text-xs text-[#30243C]/75 dark:text-[#C2B8CB] rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] p-3">

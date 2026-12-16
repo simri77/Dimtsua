@@ -16,5 +16,10 @@ router.post(
   validate({ body: questionController.createQuestionSchema }),
   questionController.submitQuestion,
 );
+router.get(
+  '/status/:code',
+  validate({ params: questionController.questionCodeParamSchema }),
+  questionController.getQuestionStatus,
+);
 
 export default router;
