@@ -13,6 +13,8 @@ router.get(
   storyController.getPublicStories,
 );
 
+router.get('/my', authenticateUser, storyController.getMyStories);
+
 router.post(
   '/',
   authenticateUser,

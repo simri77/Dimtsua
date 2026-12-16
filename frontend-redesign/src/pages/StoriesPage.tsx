@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, PenLine } from 'lucide-react';
-import { useAppState } from '../context/AppStateContext';
 import { PageHeader } from '../components/PageHeader';
 import { PageTransition, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { StoryItem } from '../types';
+import { ApiError, apiRequest } from '../api/client';
 
 type PurposeFilter = 'All' | StoryItem['purpose'];
 
@@ -17,9 +17,62 @@ const FILTER_OPTIONS: PurposeFilter[] = [
 ];
 
 export const StoriesPage: React.FC = () => {
-  const { stories } = useAppState();
   const [filter, setFilter] = useState<PurposeFilter>('All');
-  const [expandedId, setExpandedId] = useState<string | null>(stories[0]?.id || null);
+  const [stories, setStories] = useState<StoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{
+      stories: Array<{
+        _id: string;
+        content: string;
+        purpose: string;
+        language: 'am' | 'om' | 'en';
+        createdAt: string;
+      }>;
+    }>('/api/stories')
+      .then((result) => {
+        if (!active) return;
+        const purposeMap: Record<string, StoryItem['purpose']> = {
+          awareness: 'Awareness and education',
+          inspiration: 'Inspiration',
+          sharing: 'Sharing experience',
+          advice: 'Advice for other girls',
+          other: 'Other',
+        };
+        const languageLabels: Record<'am' | 'om' | 'en', string> = {
+          am: 'Amharic',
+          om: 'Afaan Oromoo',
+          en: 'English',
+        };
+        const mapped = result.stories.map((story) => ({
+          id: story._id,
+          title: 'Community Reflection',
+          purpose: purposeMap[story.purpose] ?? 'Other',
+          regionLabel: 'Ethiopia',
+          languageLabel: languageLabels[story.language],
+          publishedDate: story.createdAt,
+          excerpt: story.content.slice(0, 150),
+          body: story.content,
+          isDemoData: true as const,
+        }));
+        setStories(mapped);
+        setExpandedId(mapped[0]?.id ?? null);
+      })
+      .catch((caught) => {
+        if (active)
+          setError(caught instanceof ApiError ? caught.message : 'Unable to load stories.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filtered = stories.filter((s) => filter === 'All' || s.purpose === filter);
 
@@ -41,10 +94,24 @@ export const StoriesPage: React.FC = () => {
       />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
-        <div className="rounded-2xl bg-white dark:bg-[#2B2036] border border-[#D6B879] dark:border-[#D6B879]/65 px-4 py-3.5 text-xs sm:text-sm text-[#30243C] dark:text-[#F8F5FA]">
-          <strong>Fictional Demonstration Stories:</strong> The entries below are illustrative
-          examples created for this frontend prototype and do not belong to real individuals.
-        </div>
+        {loading && (
+          <div className="text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
+            Loading approved stories...
+          </div>
+        )}
+        {error && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-[#563477] p-4 text-sm text-[#30243C] dark:text-[#F8F5FA]"
+          >
+            {error}
+          </div>
+        )}
+        {!loading && !error && filtered.length === 0 && (
+          <div className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] p-8 text-center text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
+            No approved community stories are available yet.
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {FILTER_OPTIONS.map((option) => (

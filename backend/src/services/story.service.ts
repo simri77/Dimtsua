@@ -45,6 +45,14 @@ export async function listApprovedStories(filter: {
     .lean();
 }
 
+export async function listOwnStories(userId: string) {
+  return Story.find({ authorId: new Types.ObjectId(userId) })
+    .select('content purpose language status moderationNote createdAt updatedAt')
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .lean();
+}
+
 export async function moderateStory(
   id: string,
   status: Extract<StoryStatus, 'approved' | 'rejected' | 'removed'>,
