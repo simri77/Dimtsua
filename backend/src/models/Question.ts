@@ -3,6 +3,7 @@ import mongoose, { Schema, type Document, type Types } from 'mongoose';
 export type QuestionStatus = 'pending' | 'answered' | 'rejected';
 
 export interface IQuestion extends Document {
+  referenceCodeHash?: string;
   text: string;
   language: 'am' | 'om' | 'en';
   status: QuestionStatus;
@@ -15,6 +16,7 @@ export interface IQuestion extends Document {
 
 const questionSchema = new Schema<IQuestion>(
   {
+    referenceCodeHash: { type: String, select: false, unique: true, sparse: true },
     text: { type: String, required: true, trim: true, maxlength: 1500 },
     language: {
       type: String,

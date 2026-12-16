@@ -1,31 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import {
-  ChevronDown,
-  Globe,
-  LogIn,
-  LogOut,
-  Menu,
-  Moon,
-  Sun,
-  X,
-} from 'lucide-react';
+import { ChevronDown, Globe, LogIn, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAppState } from '../context/AppStateContext';
 import { LanguageCode } from '../types';
 import { BrandLogo } from './BrandLogo';
 
 export const Navbar: React.FC = () => {
-  const {
-    theme,
-    toggleTheme,
-    language,
-    setLanguage,
-    t,
-    isAuthenticated,
-    currentUser,
-    logout,
-  } = useAppState();
+  const { theme, toggleTheme, language, setLanguage, t, isAuthenticated, currentUser, logout } =
+    useAppState();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -35,10 +18,7 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        langDropdownRef.current &&
-        !langDropdownRef.current.contains(event.target as Node)
-      ) {
+      if (langDropdownRef.current && !langDropdownRef.current.contains(event.target as Node)) {
         setLangMenuOpen(false);
       }
     };
@@ -128,9 +108,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label={
-              theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
-            }
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
             className="min-h-[40px] min-w-[40px] rounded-full border border-[#E8DDF1] dark:border-[#A98BCB]/25 bg-[#F4EFF8] dark:bg-[#2B2036] text-[#563477] dark:text-[#D6B879] hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] transition-colors inline-flex items-center justify-center cursor-pointer shrink-0"
           >
@@ -151,10 +129,7 @@ export const Navbar: React.FC = () => {
               aria-label="Select language"
               className="min-h-[40px] px-3 sm:px-3.5 py-1.5 rounded-full border border-[#E8DDF1] dark:border-[#A98BCB]/25 bg-[#F4EFF8] dark:bg-[#2B2036] text-[#30243C] dark:text-[#F8F5FA] text-xs sm:text-sm font-medium hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Globe
-                className="h-4 w-4 text-[#563477] dark:text-[#C5A9DF]"
-                aria-hidden="true"
-              />
+              <Globe className="h-4 w-4 text-[#563477] dark:text-[#C5A9DF]" aria-hidden="true" />
               <span className="hidden sm:inline">{t.languageName}</span>
               <span className="sm:hidden uppercase">{language}</span>
               <ChevronDown
@@ -198,9 +173,7 @@ export const Navbar: React.FC = () => {
                       >
                         <span>{option.label}</span>
                         {language === option.code && (
-                          <span className="text-xs text-[#E8DDF1] dark:text-[#D6B879]">
-                            Active
-                          </span>
+                          <span className="text-xs text-[#E8DDF1] dark:text-[#D6B879]">Active</span>
                         )}
                       </button>
                     ))}

@@ -1,25 +1,25 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { useLoginMutation } from '../api/hooks';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useLoginMutation } from "../api/hooks";
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const loginMutation = useLoginMutation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     try {
       await loginMutation.mutateAsync({ email, password });
-      navigate('/');
+      navigate("/");
     } catch (err) {
-      setError(t('auth.invalidCredentials'));
+      setError(t("auth.invalidCredentials"));
     }
   };
 
@@ -27,8 +27,8 @@ export function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-bg">
       <div className="hv-card max-w-md w-full mx-4">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-primary">{t('brand.title')}</h1>
-          <p className="text-fg-secondary mt-1">{t('auth.loginTitle')}</p>
+          <h1 className="text-2xl font-bold text-primary">{t("brand.title")}</h1>
+          <p className="text-fg-secondary mt-1">{t("auth.loginTitle")}</p>
         </div>
 
         {error && (
@@ -39,7 +39,7 @@ export function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="hv-label">{t('auth.email')}</label>
+            <label className="hv-label">{t("auth.email")}</label>
             <input
               type="email"
               value={email}
@@ -49,7 +49,7 @@ export function LoginPage() {
             />
           </div>
           <div>
-            <label className="hv-label">{t('auth.password')}</label>
+            <label className="hv-label">{t("auth.password")}</label>
             <input
               type="password"
               value={password}
@@ -58,8 +58,12 @@ export function LoginPage() {
               required
             />
           </div>
-          <button type="submit" className="hv-btn-primary w-full" disabled={loginMutation.isPending}>
-            {loginMutation.isPending ? t('common.loading') : t('auth.signIn')}
+          <button
+            type="submit"
+            className="hv-btn-primary w-full"
+            disabled={loginMutation.isPending}
+          >
+            {loginMutation.isPending ? t("common.loading") : t("auth.signIn")}
           </button>
         </form>
       </div>

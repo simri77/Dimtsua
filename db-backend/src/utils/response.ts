@@ -1,5 +1,5 @@
 // Keep in sync with backend/src/utils/response.ts
-import type { Response } from 'express';
+import type { Response } from "express";
 
 export interface ApiErrorPayload {
   code: string;
@@ -27,7 +27,7 @@ export function sendError(
   statusCode: number,
   code: string,
   message: string,
-  details?: unknown,
+  details?: unknown
 ): Response {
   const body: ApiResponse<null> = {
     success: false,

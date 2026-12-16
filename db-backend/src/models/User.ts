@@ -1,7 +1,7 @@
 // Keep in sync with backend/src/models/User.ts
-import mongoose, { Schema, type Document, type Types } from 'mongoose';
+import mongoose, { Schema, type Document, type Types } from "mongoose";
 
-export type UserRole = 'admin' | 'org_admin' | 'volunteer';
+export type UserRole = "admin" | "org_admin" | "volunteer";
 
 export interface IUser extends Document {
   name: string;
@@ -22,12 +22,12 @@ const userSchema = new Schema<IUser>(
     passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ['admin', 'org_admin', 'volunteer'],
+      enum: ["admin", "org_admin", "volunteer"],
       required: true,
     },
     organizationId: {
       type: Schema.Types.ObjectId,
-      ref: 'Organization',
+      ref: "Organization",
       required: false,
     },
     isActive: { type: Boolean, default: true },
@@ -35,9 +35,9 @@ const userSchema = new Schema<IUser>(
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 userSchema.index({ role: 1, organizationId: 1 });
 
-export const User = mongoose.model<IUser>('User', userSchema);
+export const User = mongoose.model<IUser>("User", userSchema);

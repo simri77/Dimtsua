@@ -1,17 +1,17 @@
 // New model for admin platform - public safety reports
-import mongoose, { Schema, type Document, type Types } from 'mongoose';
+import mongoose, { Schema, type Document, type Types } from "mongoose";
 
 export const SAFETY_REPORT_TYPES = [
-  'wrong_contact_info',
-  'misuse',
-  'unsafe_content',
-  'privacy_concern',
-  'other',
+  "wrong_contact_info",
+  "misuse",
+  "unsafe_content",
+  "privacy_concern",
+  "other",
 ] as const;
 
-export const SAFETY_REPORT_TARGETS = ['organization', 'story', 'question', 'other'] as const;
+export const SAFETY_REPORT_TARGETS = ["organization", "story", "question", "other"] as const;
 
-export const SAFETY_REPORT_STATUSES = ['open', 'in_review', 'resolved', 'dismissed'] as const;
+export const SAFETY_REPORT_STATUSES = ["open", "in_review", "resolved", "dismissed"] as const;
 
 export type SafetyReportType = (typeof SAFETY_REPORT_TYPES)[number];
 export type SafetyReportTarget = (typeof SAFETY_REPORT_TARGETS)[number];
@@ -47,18 +47,18 @@ const safetyReportSchema = new Schema<ISafetyReport>(
     status: {
       type: String,
       enum: SAFETY_REPORT_STATUSES,
-      default: 'open',
+      default: "open",
     },
     adminNote: { type: String, trim: true, maxlength: 1000 },
-    resolvedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    resolvedBy: { type: Schema.Types.ObjectId, ref: "User" },
     resolvedAt: { type: Date },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 safetyReportSchema.index({ status: 1, createdAt: -1 });
 safetyReportSchema.index({ targetType: 1, targetId: 1 });
 
-export const SafetyReport = mongoose.model<ISafetyReport>('SafetyReport', safetyReportSchema);
+export const SafetyReport = mongoose.model<ISafetyReport>("SafetyReport", safetyReportSchema);

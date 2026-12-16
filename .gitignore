@@ -21,6 +21,7 @@ npm-debug.log*
 .eslintcache
 coverage/
 .vitest/
+*.tsbuildinfo
 
 # OS & editor
 .DS_Store

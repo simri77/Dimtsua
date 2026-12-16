@@ -1,10 +1,11 @@
-import { Router } from 'express';
-import { z } from 'zod';
-import { SafetyReport, Organization, AuditLog } from '../models/index.js';
-import { authenticateAdmin } from '../middleware/auth.js';
-import { validate } from '../middleware/validate.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
-import { sendSuccess, sendError } from '../utils/response.js';
+import { Router } from "express";
+import { z } from "zod";
+import { Types } from "mongoose";
+import { SafetyReport, Organization, AuditLog } from "../models/index.js";
+import { authenticateAdmin } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { sendSuccess, sendError } from "../utils/response.js";
 
 const router = Router();
 
@@ -12,23 +13,23 @@ const router = Router();
 const safetyReportsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
-  status: z.enum(['open', 'in_review', 'resolved', 'dismissed']).optional(),
+  status: z.enum(["open", "in_review", "resolved", "dismissed"]).optional(),
   type: z.string().optional(),
   targetType: z.string().optional(),
 });
 
 const updateSchema = z.object({
-  status: z.enum(['open', 'in_review', 'resolved', 'dismissed']),
+  status: z.enum(["open", "in_review", "resolved", "dismissed"]),
   adminNote: z.string().max(1000).optional(),
 });
 
 // GET /safety-reports
 router.get(
-  '/',
+  "/",
   authenticateAdmin,
   validate({ query: safetyReportsQuerySchema }),
   asyncHandler(async (req, res) => {
-    const { page, limit, status, type, targetType } = req.query;
+    const { page, limit, status, type, targetType } = safetyReportsQuerySchema.parse(req.query);
 
     const filter: Record<string, any> = {};
     if (status) filter.status = status;
@@ -42,7 +43,7 @@ router.get(
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate('resolvedBy', 'name email')
+        .populate("resolvedBy", "name email")
         .lean(),
       SafetyReport.countDocuments(filter),
     ]);
@@ -68,19 +69,19 @@ router.get(
         totalPages: Math.ceil(total / limit),
       },
     });
-  }),
+  })
 );
 
 // GET /safety-reports/:id
 router.get(
-  '/:id',
+  "/:id",
   authenticateAdmin,
   asyncHandler(async (req, res) => {
     const report = await SafetyReport.findById(req.params.id)
-      .populate('resolvedBy', 'name email')
+      .populate("resolvedBy", "name email")
       .lean();
     if (!report) {
-      sendError(res, 404, 'NOT_FOUND', 'Safety report not found');
+      sendError(res, 404, "NOT_FOUND", "Safety report not found");
       return;
     }
 
@@ -97,12 +98,12 @@ router.get(
       createdAt: report.createdAt,
       updatedAt: report.updatedAt,
     });
-  }),
+  })
 );
 
 // PATCH /safety-reports/:id
 router.patch(
-  '/:id',
+  "/:id",
   authenticateAdmin,
   validate({ body: updateSchema }),
   asyncHandler(async (req, res) => {
@@ -112,7 +113,7 @@ router.patch(
 
     const report = await SafetyReport.findById(id);
     if (!report) {
-      sendError(res, 404, 'NOT_FOUND', 'Safety report not found');
+      sendError(res, 404, "NOT_FOUND", "Safety report not found");
       return;
     }
 
@@ -120,14 +121,18 @@ router.patch(
     report.status = status;
     if (adminNote) report.adminNote = adminNote;
 
-    if (status === 'resolved' && previousStatus !== 'resolved') {
-      report.resolvedBy = adminId;
+    if (status === "resolved" && previousStatus !== "resolved") {
+      report.resolvedBy = new Types.ObjectId(adminId);
       report.resolvedAt = new Date();
 
       // If this is a wrong_contact_info report on an organization, flag it for re-check
-      if (report.type === 'wrong_contact_info' && report.targetType === 'organization' && report.targetId) {
+      if (
+        report.type === "wrong_contact_info" &&
+        report.targetType === "organization" &&
+        report.targetId
+      ) {
         const org = await Organization.findById(report.targetId);
-        if (org && org.status === 'verified') {
+        if (org && org.status === "verified") {
           // Reset lastCheckedAt to trigger overdue flag
           const oldDate = org.lastCheckedAt || new Date();
           const overdueDate = new Date();
@@ -143,8 +148,8 @@ router.patch(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'update_safety_report',
-      entity: 'SafetyReport',
+      action: "update_safety_report",
+      entity: "SafetyReport",
       entityId: report._id.toString(),
     });
 
@@ -154,7 +159,7 @@ router.patch(
       resolvedBy: report.resolvedBy,
       resolvedAt: report.resolvedAt,
     });
-  }),
+  })
 );
 
 export default router;

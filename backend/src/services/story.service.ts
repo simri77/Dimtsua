@@ -8,6 +8,7 @@ export async function createStory(input: {
   content: string;
   purpose: StoryPurpose;
   language: 'am' | 'om' | 'en';
+  userId?: string;
 }) {
   const removalToken = generateRemovalToken();
   const removalTokenHash = hashSensitiveToken(removalToken);
@@ -18,6 +19,7 @@ export async function createStory(input: {
     language: input.language,
     status: 'pending',
     removalTokenHash,
+    authorId: input.userId ? new Types.ObjectId(input.userId) : undefined,
   });
 
   return {
@@ -43,6 +45,14 @@ export async function listApprovedStories(filter: {
     .lean();
 }
 
+export async function listOwnStories(userId: string) {
+  return Story.find({ authorId: new Types.ObjectId(userId) })
+    .select('content purpose language status moderationNote createdAt updatedAt')
+    .sort({ createdAt: -1 })
+    .limit(50)
+    .lean();
+}
+
 export async function moderateStory(
   id: string,
   status: Extract<StoryStatus, 'approved' | 'rejected' | 'removed'>,
@@ -53,11 +63,7 @@ export async function moderateStory(
     throw new AppError(400, 'INVALID_ID', 'Invalid story identifier');
   }
 
-  const story = await Story.findByIdAndUpdate(
-    id,
-    { status, moderationNote },
-    { new: true },
-  )
+  const story = await Story.findByIdAndUpdate(id, { status, moderationNote }, { new: true })
     .select('-removalTokenHash')
     .lean();
 

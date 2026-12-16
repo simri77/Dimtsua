@@ -15,12 +15,12 @@ import {
   Trash2,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { DEMO_ORGANIZATIONS } from '../data/organizations';
 import { useAppState } from '../context/AppStateContext';
 import { AudioGuide } from '../components/AudioGuide';
 import { PageHeader } from '../components/PageHeader';
 import { PageTransition } from '../components/MotionPrimitives';
-import { SupportCategory, SupportRequestRecord } from '../types';
+import { Organization, SupportCategory, SupportRequestRecord } from '../types';
+import { ApiError, apiRequest } from '../api/client';
 
 const SUPPORT_TYPES: {
   type: SupportCategory;
@@ -63,14 +63,7 @@ const SAFE_TIMES = [
   'Do not contact me directly',
 ];
 
-const STEP_LABELS = [
-  'Support',
-  'Situation',
-  'Contact',
-  'Privacy',
-  'Consent',
-  'Done',
-];
+const STEP_LABELS = ['Support', 'Situation', 'Contact', 'Privacy', 'Consent', 'Done'];
 
 export const NeedHelpPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -83,10 +76,11 @@ export const NeedHelpPage: React.FC = () => {
   const [supportType, setSupportType] = useState<SupportCategory | ''>(
     initialTypeParam && SUPPORT_TYPES.some((s) => s.type === initialTypeParam)
       ? initialTypeParam
-      : ''
+      : '',
   );
   const [selectedOrgId, setSelectedOrgId] = useState<string>(initialOrgId);
   const [situationMessage, setSituationMessage] = useState('');
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
 
   // Optional audio recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -98,6 +92,7 @@ export const NeedHelpPage: React.FC = () => {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const audioBlobRef = useRef<Blob | null>(null);
   const recordTimerRef = useRef<number | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
@@ -112,8 +107,52 @@ export const NeedHelpPage: React.FC = () => {
 
   // Validation & Submission
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState<SupportRequestRecord | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{
+      organizations: Array<{
+        _id: string;
+        name?: string;
+        organizationName?: string;
+        description: string;
+        services: string[];
+        location?: { region: string; city: string; address: string };
+      }>;
+    }>('/api/organizations')
+      .then((result) => {
+        if (!active) return;
+        setOrganizations(
+          result.organizations.map((org) => ({
+            id: org._id,
+            name: org.name ?? org.organizationName ?? 'Support Organization',
+            serviceCategory: 'Information only',
+            region: org.location?.region ?? '',
+            town: org.location?.city ?? '',
+            areaDescription: org.location?.address ?? '',
+            coordinates: { x: 50, y: 50 },
+            languagesSupported: [],
+            contactPhone: '',
+            contactHours: '',
+            safeContactNotes: org.description,
+            servicesOffered: org.services,
+            demoStatusLabel: 'Verified',
+            lastCheckedDate: '',
+            summary: org.description,
+            isDemoData: false,
+          })),
+        );
+      })
+      .catch(() => {
+        if (active) setOrganizations([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -126,13 +165,13 @@ export const NeedHelpPage: React.FC = () => {
     };
   }, [audioUrl]);
 
-  const selectedOrg = DEMO_ORGANIZATIONS.find((o) => o.id === selectedOrgId) || null;
+  const selectedOrg = organizations.find((o) => o.id === selectedOrgId) || null;
   const orgDisplayName =
     supportType === 'Information only'
       ? 'No external organization (Information only)'
       : selectedOrg
         ? selectedOrg.name
-        : 'General Support Coordination (Demo)';
+        : 'General Support Coordination';
 
   const startRecording = async () => {
     setErrorMsg('');
@@ -153,6 +192,7 @@ export const NeedHelpPage: React.FC = () => {
 
         recorder.onstop = () => {
           const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+          audioBlobRef.current = blob;
           const url = URL.createObjectURL(blob);
           setAudioUrl(url);
           setHasAudioNote(true);
@@ -167,17 +207,11 @@ export const NeedHelpPage: React.FC = () => {
         }, 1000);
         return;
       } catch {
-        // Fallback to prototype voice-note timer if microphone permission is unavailable/declined
+        // Fallback timer if microphone permission is unavailable or declined
       }
     }
 
-    setAudioNoteNotice(
-      'Microphone access unavailable in this browser; running a prototype voice-note timer preview.'
-    );
-    setIsRecording(true);
-    recordTimerRef.current = window.setInterval(() => {
-      setRecordingSec((s) => s + 1);
-    }, 1000);
+    setAudioNoteNotice('Microphone access unavailable. No audio recording has been created.');
   };
 
   const stopRecording = () => {
@@ -189,7 +223,7 @@ export const NeedHelpPage: React.FC = () => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop();
     } else {
-      setHasAudioNote(true);
+      setHasAudioNote(false);
     }
   };
 
@@ -198,6 +232,7 @@ export const NeedHelpPage: React.FC = () => {
       URL.revokeObjectURL(audioUrl);
     }
     setAudioUrl(null);
+    audioBlobRef.current = null;
     setHasAudioNote(false);
     setRecordingSec(0);
     setIsPlayingAudio(false);
@@ -227,7 +262,7 @@ export const NeedHelpPage: React.FC = () => {
       const cleaned = contactPhone.replace(/[\s\-+()]/g, '');
       if (!/^\d{7,15}$/.test(cleaned)) {
         setErrorMsg(
-          'If you enter a phone number, please enter 7 to 15 digits, or leave the phone field blank.'
+          'If you enter a phone number, please enter 7 to 15 digits, or leave the phone field blank.',
         );
         return;
       }
@@ -247,36 +282,44 @@ export const NeedHelpPage: React.FC = () => {
     }
   };
 
-  const handleSubmit = (saveWithoutConsent = false) => {
+  const handleSubmit = async (saveWithoutConsent = false) => {
     setErrorMsg('');
     if (!saveWithoutConsent && consentChoice !== 'agree') {
       setErrorMsg(
-        'Please select "Agree" to share your request with the selected organization, or choose "Decline".'
+        'Please select "Agree" to share your request with the selected organization, or choose "Decline".',
       );
       return;
     }
 
     const finalSupportType: SupportCategory = supportType || 'Information only';
-    const record = createSupportRequest({
-      userName: userName.trim() || 'Anonymous',
-      supportType: finalSupportType,
-      selectedOrganizationId: saveWithoutConsent ? null : selectedOrg?.id || null,
-      selectedOrganizationName: saveWithoutConsent
-        ? 'Not referred (User declined external sharing)'
-        : orgDisplayName,
-      situationMessage: situationMessage.trim(),
-      hasAudioNote,
-      audioDurationSec: hasAudioNote ? recordingSec : undefined,
-      contactPhone: contactPhone.trim(),
-      preferredContactMethod,
-      safeContactTimes,
-      consentGiven: !saveWithoutConsent && consentChoice === 'agree',
-      consentTimestamp: new Date().toISOString(),
-    });
+    setIsSubmitting(true);
+    try {
+      const record = await createSupportRequest({
+        userName: userName.trim() || 'Anonymous',
+        supportType: finalSupportType,
+        selectedOrganizationId: saveWithoutConsent ? null : selectedOrg?.id || null,
+        selectedOrganizationName: saveWithoutConsent
+          ? 'Not referred (User declined external sharing)'
+          : orgDisplayName,
+        situationMessage: situationMessage.trim(),
+        hasAudioNote,
+        audioDurationSec: hasAudioNote ? recordingSec : undefined,
+        contactPhone: contactPhone.trim(),
+        preferredContactMethod,
+        safeContactTimes,
+        consentGiven: !saveWithoutConsent && consentChoice === 'agree',
+        consentTimestamp: new Date().toISOString(),
+        audioBlob: audioBlobRef.current ?? undefined,
+      });
 
-    setSubmittedRecord(record);
-    setStep(6);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+      setSubmittedRecord(record);
+      setStep(6);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : 'Unable to submit the support request.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const copyToClipboard = async (text: string, label: string) => {
@@ -295,7 +338,7 @@ export const NeedHelpPage: React.FC = () => {
     3: 'Step 3 of 6. Name and phone number are completely optional. You can choose to follow up only using your private code.',
     4: 'Step 4 of 6. Read carefully about what information is collected, why it is collected, who sees it, and privacy limits on shared phones.',
     5: 'Step 5 of 6. Review the exact details and choose Agree or Decline. Nothing is shared without your explicit choice.',
-    6: 'Step 6 of 6. Your demonstration request is saved. Copy your reference code, unique user ID, and username and keep them safe.',
+    6: 'Step 6 of 6. Your support request is saved. Copy your reference code and generated login credentials and keep them safe.',
   };
 
   return (
@@ -353,7 +396,10 @@ export const NeedHelpPage: React.FC = () => {
               role="alert"
               className="rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#563477] dark:border-[#D6B879] p-4 flex items-start gap-3 text-sm text-[#30243C] dark:text-[#F8F5FA]"
             >
-              <AlertCircle className="h-5 w-5 text-[#563477] dark:text-[#D6B879] shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertCircle
+                className="h-5 w-5 text-[#563477] dark:text-[#D6B879] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
               <p>{errorMsg}</p>
             </div>
           )}
@@ -430,7 +476,7 @@ export const NeedHelpPage: React.FC = () => {
                         htmlFor="preferred-org"
                         className="block text-sm font-medium text-[#30243C] dark:text-[#F8F5FA] mb-1.5"
                       >
-                        Preferred demonstration organization (optional)
+                        Preferred organization (optional)
                       </label>
                       <select
                         id="preferred-org"
@@ -438,8 +484,8 @@ export const NeedHelpPage: React.FC = () => {
                         onChange={(e) => setSelectedOrgId(e.target.value)}
                         className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8]/40 dark:bg-[#17121F] text-sm text-[#30243C] dark:text-[#F8F5FA]"
                       >
-                        <option value="">General Support Coordination (Demo)</option>
-                        {DEMO_ORGANIZATIONS.map((org) => (
+                        <option value="">General Support Coordination</option>
+                        {organizations.map((org) => (
                           <option key={org.id} value={org.id}>
                             {org.name} — {org.town}
                           </option>
@@ -458,7 +504,8 @@ export const NeedHelpPage: React.FC = () => {
                       Would you like to share what is happening?
                     </h2>
                     <p className="mt-1.5 text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
-                      Sharing details is completely optional. You may skip this or share only what feels comfortable.
+                      Sharing details is completely optional. You may skip this or share only what
+                      feels comfortable.
                     </p>
                   </div>
 
@@ -497,7 +544,9 @@ export const NeedHelpPage: React.FC = () => {
                     </div>
 
                     {audioNoteNotice && (
-                      <p className="text-xs text-[#563477] dark:text-[#C5A9DF]">{audioNoteNotice}</p>
+                      <p className="text-xs text-[#563477] dark:text-[#C5A9DF]">
+                        {audioNoteNotice}
+                      </p>
                     )}
 
                     <div className="flex flex-wrap items-center gap-3">
@@ -518,7 +567,10 @@ export const NeedHelpPage: React.FC = () => {
                           onClick={stopRecording}
                           className="min-h-[44px] px-4 py-2 rounded-xl bg-[#30243C] dark:bg-[#D6B879] text-white dark:text-[#17121F] text-sm font-medium inline-flex items-center gap-2 cursor-pointer tabular-nums"
                         >
-                          <Square className="h-4 w-4 text-[#D6B879] dark:text-[#17121F]" aria-hidden="true" />
+                          <Square
+                            className="h-4 w-4 text-[#D6B879] dark:text-[#17121F]"
+                            aria-hidden="true"
+                          />
                           <span>Stop Recording ({recordingSec}s)</span>
                         </button>
                       )}
@@ -575,7 +627,8 @@ export const NeedHelpPage: React.FC = () => {
                       How would you prefer to stay in touch?
                     </h2>
                     <p className="mt-1.5 text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
-                      Name and phone number are optional. If you prefer not to be contacted directly, you can check updates privately using your code.
+                      Name and phone number are optional. If you prefer not to be contacted
+                      directly, you can check updates privately using your code.
                     </p>
                   </div>
 
@@ -663,7 +716,10 @@ export const NeedHelpPage: React.FC = () => {
               {step === 4 && (
                 <div className="space-y-5">
                   <div className="flex items-start gap-3">
-                    <ShieldCheck className="h-6 w-6 text-[#563477] dark:text-[#D6B879] shrink-0 mt-0.5" aria-hidden="true" />
+                    <ShieldCheck
+                      className="h-6 w-6 text-[#563477] dark:text-[#D6B879] shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
                     <div>
                       <h2 className="text-xl font-bold text-[#30243C] dark:text-[#F8F5FA]">
                         Before you decide: how your privacy works
@@ -680,7 +736,10 @@ export const NeedHelpPage: React.FC = () => {
                         1. What information is collected and why
                       </p>
                       <p className="mt-1">
-                        Only the support type, optional message or voice note, and optional contact preferences you entered in Steps 1–3—solely so the support service you choose understands how to help you safely. No GPS location or account profile is collected.
+                        Only the support type, optional message or voice note, and optional contact
+                        preferences you entered in Steps 1–3—solely so the support service you
+                        choose understands how to help you safely. No GPS location or account
+                        profile is collected.
                       </p>
                     </div>
 
@@ -689,7 +748,9 @@ export const NeedHelpPage: React.FC = () => {
                         2. Who may access it and how it is shared
                       </p>
                       <p className="mt-1">
-                        Nothing is shared with any organization unless you explicitly choose &ldquo;Agree&rdquo; in Step 5. If you agree, only the selected organization receives the exact summary you approve.
+                        Nothing is shared with any organization unless you explicitly choose
+                        &ldquo;Agree&rdquo; in Step 5. If you agree, only the selected organization
+                        receives the exact summary you approve.
                       </p>
                     </div>
 
@@ -698,16 +759,20 @@ export const NeedHelpPage: React.FC = () => {
                         3. Confidentiality limitations
                       </p>
                       <p className="mt-1">
-                        Support organizations follow confidentiality practices, though in cases of immediate life-threatening harm, responders may have legal duties to protect safety. On shared phones, someone with device access could see browser history or saved codes.
+                        Support organizations follow confidentiality practices, though in cases of
+                        immediate life-threatening harm, responders may have legal duties to protect
+                        safety. On shared phones, someone with device access could see browser
+                        history or saved codes.
                       </p>
                     </div>
 
                     <div className="rounded-2xl bg-[#F4EFF8]/60 dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-4">
                       <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">
-                        4. Demonstration prototype disclosure
+                        4. Submission disclosure
                       </p>
                       <p className="mt-1">
-                        This frontend prototype saves your submission only inside your current browser session so you can test the Follow Up tracker. No real external referral is transmitted.
+                        This submission is sent securely to the Her Voice service. Information is
+                        shared externally only with your explicit referral consent.
                       </p>
                     </div>
                   </div>
@@ -722,14 +787,19 @@ export const NeedHelpPage: React.FC = () => {
                       Review and give your consent
                     </h2>
                     <p className="mt-1.5 text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
-                      Nothing is sent without your explicit permission. Consent is never preselected.
+                      Nothing is sent without your explicit permission. Consent is never
+                      preselected.
                     </p>
                   </div>
 
                   <div className="rounded-2xl bg-[#F4EFF8]/60 dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-5 space-y-3 text-sm">
                     <div>
-                      <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">Selected organization</p>
-                      <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">{orgDisplayName}</p>
+                      <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
+                        Selected organization
+                      </p>
+                      <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">
+                        {orgDisplayName}
+                      </p>
                     </div>
 
                     <div className="pt-3 border-t border-[#E8DDF1] dark:border-[#A98BCB]/20">
@@ -758,11 +828,15 @@ export const NeedHelpPage: React.FC = () => {
                           <dd className="font-medium text-right">{preferredContactMethod}</dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="text-[#30243C]/70 dark:text-[#C2B8CB]">Safe contact times:</dt>
+                          <dt className="text-[#30243C]/70 dark:text-[#C2B8CB]">
+                            Safe contact times:
+                          </dt>
                           <dd className="font-medium text-right">{safeContactTimes}</dd>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <dt className="text-[#30243C]/70 dark:text-[#C2B8CB]">Voice note attached:</dt>
+                          <dt className="text-[#30243C]/70 dark:text-[#C2B8CB]">
+                            Voice note attached:
+                          </dt>
                           <dd className="font-medium text-right">
                             {hasAudioNote ? `Yes (${recordingSec}s)` : 'No'}
                           </dd>
@@ -838,12 +912,15 @@ export const NeedHelpPage: React.FC = () => {
                   {consentChoice === 'decline' && (
                     <div className="rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#D6B879] dark:border-[#D6B879]/65 p-4 space-y-3">
                       <p className="text-sm text-[#30243C] dark:text-[#F8F5FA]">
-                        Your choice is respected. Nothing will be shared with any organization. You can save a private draft code without referral, or return to browse information safely.
+                        Your choice is respected. Nothing will be shared with any organization. You
+                        can save a private draft code without referral, or return to browse
+                        information safely.
                       </p>
                       <div className="flex flex-wrap gap-3">
                         <button
                           type="button"
                           onClick={() => handleSubmit(true)}
+                          disabled={isSubmitting}
                           className="min-h-[44px] px-4 py-2 rounded-xl bg-[#30243C] dark:bg-[#A98BCB] text-white dark:text-[#17121F] text-sm font-semibold hover:bg-[#563477] dark:hover:bg-[#C5A9DF] cursor-pointer"
                         >
                           Save Private Draft Code (No Referral)
@@ -869,13 +946,13 @@ export const NeedHelpPage: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-[#563477] dark:text-[#C5A9DF]">
-                        Demonstration Request Confirmation
+                        Support Request Confirmation
                       </p>
                       <h2 className="mt-0.5 text-2xl font-bold text-[#30243C] dark:text-[#F8F5FA]">
-                        Your request has been recorded locally
+                        Your request was submitted securely
                       </h2>
                       <p className="mt-1.5 text-sm text-[#30243C]/80 dark:text-[#C2B8CB] leading-relaxed">
-                        Keep your Reference Code, Unique ID, and Username private. Because this is a frontend prototype, no live external organization was contacted.
+                        Keep your Reference Code and generated login credentials private.
                       </p>
                     </div>
                   </div>
@@ -885,22 +962,23 @@ export const NeedHelpPage: React.FC = () => {
                     role="note"
                     className="rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#D6B879] dark:border-[#D6B879]/65 p-4 text-sm text-[#30243C] dark:text-[#F8F5FA] leading-relaxed"
                   >
-                    <strong>Important Notice:</strong> Make sure that the unique ID and the user name is saved somewhere safe and do not forget it. Once you forget it, you will have to register again.
+                    <strong>Important Notice:</strong> Save the generated username and password
+                    somewhere private. They are required to access your personal follow-up page.
                   </div>
 
                   <div className="rounded-2xl bg-white dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E8DDF1] dark:border-[#A98BCB]/20">
                       <div>
-                        <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">Reference Code</p>
+                        <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
+                          Reference Code
+                        </p>
                         <p className="text-xl font-bold text-[#563477] dark:text-[#D6B879] tabular-nums tracking-wide">
                           {submittedRecord.referenceCode}
                         </p>
                       </div>
                       <button
                         type="button"
-                        onClick={() =>
-                          copyToClipboard(submittedRecord.referenceCode, 'ref')
-                        }
+                        onClick={() => copyToClipboard(submittedRecord.referenceCode, 'ref')}
                         className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8] dark:bg-[#2B2036] text-xs font-semibold text-[#30243C] dark:text-[#F8F5FA] hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
                       >
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
@@ -908,31 +986,26 @@ export const NeedHelpPage: React.FC = () => {
                       </button>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E8DDF1] dark:border-[#A98BCB]/20">
-                      <div>
-                        <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">Unique User ID</p>
-                        <p className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA] tabular-nums tracking-wide">
-                          {submittedRecord.uniqueUserId}
-                        </p>
+                    {submittedRecord.generatedUsername && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-3">
+                          <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
+                            Generated Username
+                          </p>
+                          <p className="mt-1 font-bold text-[#30243C] dark:text-[#F8F5FA] break-all">
+                            {submittedRecord.generatedUsername}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-3">
+                          <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
+                            Generated Password
+                          </p>
+                          <p className="mt-1 font-bold text-[#30243C] dark:text-[#F8F5FA] break-all">
+                            {submittedRecord.generatedPassword}
+                          </p>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          copyToClipboard(submittedRecord.uniqueUserId, 'uid')
-                        }
-                        className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8] dark:bg-[#2B2036] text-xs font-semibold text-[#30243C] dark:text-[#F8F5FA] hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-                      >
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{copiedField === 'uid' ? 'Copied' : 'Copy Unique ID'}</span>
-                      </button>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">Saved User Name</p>
-                      <p className="text-base font-semibold text-[#30243C] dark:text-[#F8F5FA]">
-                        {submittedRecord.userName}
-                      </p>
-                    </div>
+                    )}
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-3">
@@ -987,14 +1060,14 @@ export const NeedHelpPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleSubmit(false)}
-                  disabled={consentChoice !== 'agree'}
+                  disabled={consentChoice !== 'agree' || isSubmitting}
                   className={`min-h-[46px] px-6 py-2.5 rounded-xl text-sm font-semibold transition-all inline-flex items-center gap-2 ${
                     consentChoice === 'agree'
                       ? 'bg-gradient-to-r from-[#563477] to-[#30243C] dark:from-[#A98BCB] dark:to-[#8B6CB0] text-white dark:text-[#17121F] hover:opacity-95 cursor-pointer'
                       : 'bg-[#E8DDF1] dark:bg-[#21192B] text-[#30243C]/50 dark:text-[#C2B8CB]/40 cursor-not-allowed'
                   }`}
                 >
-                  <span>Submit Support Request</span>
+                  <span>{isSubmitting ? 'Submitting...' : 'Submit Support Request'}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}

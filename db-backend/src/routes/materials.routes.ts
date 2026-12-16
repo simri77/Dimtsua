@@ -1,10 +1,10 @@
-import { Router } from 'express';
-import { z } from 'zod';
-import { Material, AuditLog } from '../models/index.js';
-import { authenticateAdmin } from '../middleware/auth.js';
-import { validate } from '../middleware/validate.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
-import { sendSuccess, sendError } from '../utils/response.js';
+import { Router } from "express";
+import { z } from "zod";
+import { Material, AuditLog } from "../models/index.js";
+import { authenticateAdmin } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { sendSuccess, sendError } from "../utils/response.js";
 
 const router = Router();
 
@@ -12,28 +12,28 @@ const router = Router();
 const materialsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
-  language: z.enum(['am', 'om', 'en']).optional(),
+  language: z.enum(["am", "om", "en"]).optional(),
   category: z.string().optional(),
-  status: z.enum(['draft', 'published']).optional(),
+  status: z.enum(["draft", "published"]).optional(),
 });
 
 const materialSchema = z.object({
   title: z.string().min(1).max(200),
   body: z.string().min(1).max(10000),
-  language: z.enum(['am', 'om', 'en']),
-  category: z.enum(['harassment', 'rights', 'how_to_report', 'where_to_go', 'supporting_a_friend']),
-  status: z.enum(['draft', 'published']).default('draft'),
+  language: z.enum(["am", "om", "en"]),
+  category: z.enum(["harassment", "rights", "how_to_report", "where_to_go", "supporting_a_friend"]),
+  status: z.enum(["draft", "published"]).default("draft"),
 });
 
 const updateMaterialSchema = materialSchema.partial();
 
 // GET /materials
 router.get(
-  '/',
+  "/",
   authenticateAdmin,
   validate({ query: materialsQuerySchema }),
   asyncHandler(async (req, res) => {
-    const { page, limit, language, category, status } = req.query;
+    const { page, limit, language, category, status } = materialsQuerySchema.parse(req.query);
 
     const filter: Record<string, any> = {};
     if (language) filter.language = language;
@@ -43,11 +43,7 @@ router.get(
     const skip = (page - 1) * limit;
 
     const [materials, total] = await Promise.all([
-      Material.find(filter)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(limit)
-        .lean(),
+      Material.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       Material.countDocuments(filter),
     ]);
 
@@ -69,12 +65,12 @@ router.get(
         totalPages: Math.ceil(total / limit),
       },
     });
-  }),
+  })
 );
 
 // POST /materials
 router.post(
-  '/',
+  "/",
   authenticateAdmin,
   validate({ body: materialSchema }),
   asyncHandler(async (req, res) => {
@@ -92,31 +88,35 @@ router.post(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'create_material',
-      entity: 'Material',
+      action: "create_material",
+      entity: "Material",
       entityId: material._id.toString(),
     });
 
-    sendSuccess(res, {
-      id: material._id.toString(),
-      title: material.title,
-      body: material.body,
-      language: material.language,
-      category: material.category,
-      status: material.status,
-      createdAt: material.createdAt,
-    }, 201);
-  }),
+    sendSuccess(
+      res,
+      {
+        id: material._id.toString(),
+        title: material.title,
+        body: material.body,
+        language: material.language,
+        category: material.category,
+        status: material.status,
+        createdAt: material.createdAt,
+      },
+      201
+    );
+  })
 );
 
 // GET /materials/:id
 router.get(
-  '/:id',
+  "/:id",
   authenticateAdmin,
   asyncHandler(async (req, res) => {
     const material = await Material.findById(req.params.id).lean();
     if (!material) {
-      sendError(res, 404, 'NOT_FOUND', 'Material not found');
+      sendError(res, 404, "NOT_FOUND", "Material not found");
       return;
     }
 
@@ -130,12 +130,12 @@ router.get(
       createdAt: material.createdAt,
       updatedAt: material.updatedAt,
     });
-  }),
+  })
 );
 
 // PATCH /materials/:id
 router.patch(
-  '/:id',
+  "/:id",
   authenticateAdmin,
   validate({ body: updateMaterialSchema }),
   asyncHandler(async (req, res) => {
@@ -144,7 +144,7 @@ router.patch(
 
     const material = await Material.findById(id);
     if (!material) {
-      sendError(res, 404, 'NOT_FOUND', 'Material not found');
+      sendError(res, 404, "NOT_FOUND", "Material not found");
       return;
     }
 
@@ -154,8 +154,8 @@ router.patch(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'update_material',
-      entity: 'Material',
+      action: "update_material",
+      entity: "Material",
       entityId: material._id.toString(),
     });
 
@@ -168,12 +168,12 @@ router.patch(
       status: material.status,
       updatedAt: material.updatedAt,
     });
-  }),
+  })
 );
 
 // DELETE /materials/:id
 router.delete(
-  '/:id',
+  "/:id",
   authenticateAdmin,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
@@ -181,7 +181,7 @@ router.delete(
 
     const material = await Material.findById(id);
     if (!material) {
-      sendError(res, 404, 'NOT_FOUND', 'Material not found');
+      sendError(res, 404, "NOT_FOUND", "Material not found");
       return;
     }
 
@@ -190,13 +190,13 @@ router.delete(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'delete_material',
-      entity: 'Material',
+      action: "delete_material",
+      entity: "Material",
       entityId: id,
     });
 
     sendSuccess(res, null);
-  }),
+  })
 );
 
 export default router;

@@ -5,6 +5,7 @@ import { STORY_PURPOSES, Story } from '../models/Story.js';
 import {
   createStory,
   listApprovedStories,
+  listOwnStories,
   moderateStory,
   removeStoryByToken,
 } from '../services/story.service.js';
@@ -33,13 +34,25 @@ export const removeStorySchema = z.object({
 
 export const submitStory = asyncHandler(async (req: Request, res: Response) => {
   const body = req.body as z.infer<typeof createStorySchema>;
-  const created = await createStory(body);
+  if (!req.user) {
+    throw new AppError(401, 'UNAUTHORIZED', 'User authentication required');
+  }
+  const created = await createStory({ ...body, userId: req.user.id });
   sendSuccess(res, created, 201);
 });
 
 export const getPublicStories = asyncHandler(async (req: Request, res: Response) => {
   const filter = req.query as z.infer<typeof listStoriesQuerySchema>;
   const stories = await listApprovedStories(filter);
+  sendSuccess(res, { stories });
+});
+
+export const getMyStories = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, 'UNAUTHORIZED', 'User authentication required');
+  }
+
+  const stories = await listOwnStories(req.user.id);
   sendSuccess(res, { stories });
 });
 

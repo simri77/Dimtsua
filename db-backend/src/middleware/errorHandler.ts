@@ -1,8 +1,8 @@
 // Keep in sync with backend/src/middleware/errorHandler.ts
-import type { NextFunction, Request, Response } from 'express';
-import { ZodError } from 'zod';
-import { logger } from '../config/logger.js';
-import { sendError } from '../utils/response.js';
+import type { NextFunction, Request, Response } from "express";
+import { ZodError } from "zod";
+import { logger } from "../config/logger.js";
+import { sendError } from "../utils/response.js";
 
 export class AppError extends Error {
   public readonly statusCode: number;
@@ -17,7 +17,7 @@ export class AppError extends Error {
 }
 
 export function notFoundHandler(_req: Request, res: Response): void {
-  sendError(res, 404, 'NOT_FOUND', 'Resource not found');
+  sendError(res, 404, "NOT_FOUND", "Resource not found");
 }
 
 /**
@@ -27,7 +27,7 @@ export function errorHandler(
   err: unknown,
   _req: Request,
   res: Response,
-  _next: NextFunction,
+  _next: NextFunction
 ): void {
   if (err instanceof AppError) {
     sendError(res, err.statusCode, err.code, err.message);
@@ -35,17 +35,17 @@ export function errorHandler(
   }
 
   if (err instanceof ZodError) {
-    sendError(res, 400, 'VALIDATION_ERROR', 'Invalid request data', err.flatten().fieldErrors);
+    sendError(res, 400, "VALIDATION_ERROR", "Invalid request data", err.flatten().fieldErrors);
     return;
   }
 
   logger.error(
     {
-      errName: err instanceof Error ? err.name : 'UnknownError',
-      errMessage: err instanceof Error ? err.message : 'Unexpected error',
+      errName: err instanceof Error ? err.name : "UnknownError",
+      errMessage: err instanceof Error ? err.message : "Unexpected error",
     },
-    'Unhandled server error',
+    "Unhandled server error"
   );
 
-  sendError(res, 500, 'INTERNAL_ERROR', 'An unexpected error occurred. Please try again later.');
+  sendError(res, 500, "INTERNAL_ERROR", "An unexpected error occurred. Please try again later.");
 }

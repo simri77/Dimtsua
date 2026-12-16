@@ -2,12 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, HeartHandshake, ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
-import {
-  ScrollReveal,
-  StaggerGrid,
-  StaggerItem,
-  TextReveal,
-} from './MotionPrimitives';
+import { ScrollReveal, StaggerGrid, StaggerItem, TextReveal } from './MotionPrimitives';
 import { useAppState } from '../context/AppStateContext';
 
 interface EthiopianPortraitSpec {
@@ -117,7 +112,8 @@ export const CommunityAvatars: React.FC = () => {
               </h2>
             </TextReveal>
             <p className="mt-4 text-base sm:text-lg text-[#30243C]/80 dark:text-[#C2B8CB] leading-relaxed">
-              Every girl and woman deserves compassion, privacy, and trusted help without fear or judgment—at her own pace.
+              Every girl and woman deserves compassion, privacy, and trusted help without fear or
+              judgment—at her own pace.
             </p>
           </div>
         </ScrollReveal>
@@ -143,7 +139,8 @@ export const CommunityAvatars: React.FC = () => {
                 aria-hidden="true"
               />
               <span>
-                Representative portraits only — these images symbolize community solidarity across Ethiopia and do not depict actual platform members or survivors.
+                Representative portraits only — these images symbolize community solidarity across
+                Ethiopia and do not depict actual platform members or survivors.
               </span>
             </p>
 

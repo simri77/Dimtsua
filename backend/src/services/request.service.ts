@@ -1,7 +1,10 @@
 import { Types } from 'mongoose';
+import bcrypt from 'bcrypt';
+import { randomBytes } from 'node:crypto';
 import { AppError } from '../middleware/errorHandler.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { Organization } from '../models/Organization.js';
+import { User } from '../models/User.js';
 import { SupportRequest, type SupportRequestStatus } from '../models/SupportRequest.js';
 import {
   decryptContactDetails,
@@ -61,33 +64,48 @@ export async function createSupportRequest(input: CreateSupportRequestInput) {
     ? encryptContactDetails(input.contactDetails)
     : undefined;
 
-  const created = await SupportRequest.create({
-    referenceCodeHash,
-    supportType: input.supportType,
-    message: input.message,
-    audioUrl: input.audioUrl,
-    contactDetails: encryptedContact,
-    safeContactTime: input.safeContactTime,
-    consentToShare: input.consentToShare,
-    organizationId: targetOrgId,
-    status: initialStatus,
-    updates: [
-      {
-        status: initialStatus,
-        note: targetOrgId
-          ? 'Request submitted and referred with consent'
-          : 'Request submitted anonymously',
-      },
-    ],
+  const username = `hv${randomBytes(8).toString('hex')}`;
+  const password = randomBytes(18).toString('base64url');
+  const passwordHash = await bcrypt.hash(password, 12);
+  const user = await User.create({
+    username,
+    passwordHash,
+    role: 'user',
   });
 
-  // Return plain reference code ONCE; it is never persisted in plaintext
-  return {
-    id: created._id.toString(),
-    referenceCode: plainReferenceCode,
-    status: created.status,
-    createdAt: created.createdAt,
-  };
+  try {
+    const created = await SupportRequest.create({
+      userId: user._id,
+      referenceCodeHash,
+      supportType: input.supportType,
+      message: input.message,
+      audioUrl: input.audioUrl,
+      contactDetails: encryptedContact,
+      safeContactTime: input.safeContactTime,
+      consentToShare: input.consentToShare,
+      organizationId: targetOrgId,
+      status: initialStatus,
+      updates: [
+        {
+          status: initialStatus,
+          note: targetOrgId
+            ? 'Request submitted and referred with consent'
+            : 'Request submitted anonymously',
+        },
+      ],
+    });
+
+    return {
+      id: created._id.toString(),
+      referenceCode: plainReferenceCode,
+      status: created.status,
+      createdAt: created.createdAt,
+      credentials: { username, password },
+    };
+  } catch (error) {
+    await User.deleteOne({ _id: user._id });
+    throw error;
+  }
 }
 
 export async function getSupportRequestStatusByCode(plainCode: string) {
@@ -139,6 +157,76 @@ export async function withdrawSupportRequestByCode(plainCode: string) {
     createdAt: new Date(),
   });
 
+  await request.save();
+  return { status: request.status, updatedAt: request.updatedAt };
+}
+
+export async function getOwnedSupportRequest(requestId: string, userId: string) {
+  if (!Types.ObjectId.isValid(requestId)) {
+    throw new AppError(400, 'INVALID_ID', 'Invalid support request identifier');
+  }
+
+  const request = await SupportRequest.findOne({ _id: requestId, userId })
+    .select(
+      'supportType message audioUrl safeContactTime status consentToShare organizationId updates notes createdAt updatedAt',
+    )
+    .populate('organizationId', 'name location.city')
+    .lean();
+
+  if (!request) {
+    throw new AppError(404, 'REQUEST_NOT_FOUND', 'Support request not found');
+  }
+
+  return request;
+}
+
+export async function addOwnedSupportRequestNote(requestId: string, userId: string, text: string) {
+  if (!Types.ObjectId.isValid(requestId)) {
+    throw new AppError(400, 'INVALID_ID', 'Invalid support request identifier');
+  }
+
+  const request = await SupportRequest.findOne({ _id: requestId, userId });
+  if (!request) {
+    throw new AppError(404, 'REQUEST_NOT_FOUND', 'Support request not found');
+  }
+
+  if (request.status === 'withdrawn' || request.status === 'closed') {
+    throw new AppError(409, 'INVALID_STATE', 'Cannot update a withdrawn or closed request');
+  }
+
+  request.notes.push({ text, createdAt: new Date() });
+  await request.save();
+  return request.notes.at(-1);
+}
+
+export async function withdrawOwnedSupportRequest(requestId: string, userId: string) {
+  if (!Types.ObjectId.isValid(requestId)) {
+    throw new AppError(400, 'INVALID_ID', 'Invalid support request identifier');
+  }
+
+  const request = await SupportRequest.findOne({ _id: requestId, userId });
+  if (!request) {
+    throw new AppError(404, 'REQUEST_NOT_FOUND', 'Support request not found');
+  }
+
+  if (request.status === 'withdrawn') {
+    return { status: request.status, updatedAt: request.updatedAt };
+  }
+
+  if (request.status === 'closed') {
+    throw new AppError(409, 'INVALID_STATE', 'Cannot withdraw a closed request');
+  }
+
+  request.status = 'withdrawn';
+  request.contactDetails = undefined;
+  request.safeContactTime = undefined;
+  request.organizationId = undefined;
+  request.assignedTo = undefined;
+  request.updates.push({
+    status: 'withdrawn',
+    note: 'Withdrawn by requester',
+    createdAt: new Date(),
+  });
   await request.save();
   return { status: request.status, updatedAt: request.updatedAt };
 }
@@ -209,7 +297,11 @@ export async function getConfidentialRequestForStaff(
     }
   } else if (actor.role === 'volunteer') {
     if (request.assignedTo?.toString() !== actor.id) {
-      throw new AppError(403, 'ASSIGNED_SCOPE_FORBIDDEN', 'Volunteers can only view assigned requests');
+      throw new AppError(
+        403,
+        'ASSIGNED_SCOPE_FORBIDDEN',
+        'Volunteers can only view assigned requests',
+      );
     }
   }
 
@@ -225,7 +317,9 @@ export async function getConfidentialRequestForStaff(
     supportType: request.supportType,
     message: request.message,
     audioUrl: request.audioUrl,
-    contactDetails: request.contactDetails ? decryptContactDetails(request.contactDetails) : undefined,
+    contactDetails: request.contactDetails
+      ? decryptContactDetails(request.contactDetails)
+      : undefined,
     safeContactTime: request.safeContactTime,
     consentToShare: request.consentToShare,
     organizationId: request.organizationId?.toString(),

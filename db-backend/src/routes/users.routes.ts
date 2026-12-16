@@ -1,12 +1,13 @@
-import { Router } from 'express';
-import { z } from 'zod';
-import bcrypt from 'bcrypt';
-import { User, AuditLog } from '../models/index.js';
-import { authenticateAdmin } from '../middleware/auth.js';
-import { validate } from '../middleware/validate.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
-import { sendSuccess, sendError } from '../utils/response.js';
-import { generateTemporaryPassword } from '../utils/crypto.js';
+import { Router } from "express";
+import { z } from "zod";
+import bcrypt from "bcrypt";
+import { Types } from "mongoose";
+import { User, AuditLog } from "../models/index.js";
+import { authenticateAdmin } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { sendSuccess, sendError } from "../utils/response.js";
+import { generateTemporaryPassword } from "../utils/crypto.js";
 
 const router = Router();
 
@@ -15,19 +16,22 @@ const usersQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
   organizationId: z.string().optional(),
-  role: z.enum(['org_admin', 'volunteer']).optional(),
-  active: z.string().transform((val) => val === 'true').optional(),
+  role: z.enum(["org_admin", "volunteer"]).optional(),
+  active: z
+    .string()
+    .transform((val) => val === "true")
+    .optional(),
 });
 
 // GET /users
 router.get(
-  '/',
+  "/",
   authenticateAdmin,
   validate({ query: usersQuerySchema }),
   asyncHandler(async (req, res) => {
-    const { page, limit, organizationId, role, active } = req.query;
+    const { page, limit, organizationId, role, active } = usersQuerySchema.parse(req.query);
 
-    const filter: Record<string, any> = { role: { $ne: 'admin' } }; // Exclude admins from list
+    const filter: Record<string, any> = { role: { $ne: "admin" } }; // Exclude admins from list
     if (organizationId) filter.organizationId = organizationId;
     if (role) filter.role = role;
     if (active !== undefined) filter.isActive = active;
@@ -36,8 +40,10 @@ router.get(
 
     const [users, total] = await Promise.all([
       User.find(filter)
-        .select('-passwordHash')
-        .populate('organizationId', 'name')
+        .select("-passwordHash")
+        .populate<{
+          organizationId: { _id: Types.ObjectId; name: string } | null;
+        }>("organizationId", "name")
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
@@ -64,30 +70,30 @@ router.get(
         totalPages: Math.ceil(total / limit),
       },
     });
-  }),
+  })
 );
 
 // PATCH /users/:id/activate
 router.patch(
-  '/:id/activate',
+  "/:id/activate",
   authenticateAdmin,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
     const adminId = req.admin!.id;
 
     if (id === adminId) {
-      sendError(res, 400, 'CANNOT_MODIFY_SELF', 'Cannot modify your own account');
+      sendError(res, 400, "CANNOT_MODIFY_SELF", "Cannot modify your own account");
       return;
     }
 
     const user = await User.findById(id);
     if (!user) {
-      sendError(res, 404, 'NOT_FOUND', 'User not found');
+      sendError(res, 404, "NOT_FOUND", "User not found");
       return;
     }
 
-    if (user.role === 'admin') {
-      sendError(res, 403, 'CANNOT_MODIFY_ADMIN', 'Cannot modify admin accounts');
+    if (user.role === "admin") {
+      sendError(res, 403, "CANNOT_MODIFY_ADMIN", "Cannot modify admin accounts");
       return;
     }
 
@@ -97,36 +103,36 @@ router.patch(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'activate_user',
-      entity: 'User',
+      action: "activate_user",
+      entity: "User",
       entityId: user._id.toString(),
     });
 
     sendSuccess(res, { isActive: user.isActive });
-  }),
+  })
 );
 
 // PATCH /users/:id/deactivate
 router.patch(
-  '/:id/deactivate',
+  "/:id/deactivate",
   authenticateAdmin,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
     const adminId = req.admin!.id;
 
     if (id === adminId) {
-      sendError(res, 400, 'CANNOT_MODIFY_SELF', 'Cannot modify your own account');
+      sendError(res, 400, "CANNOT_MODIFY_SELF", "Cannot modify your own account");
       return;
     }
 
     const user = await User.findById(id);
     if (!user) {
-      sendError(res, 404, 'NOT_FOUND', 'User not found');
+      sendError(res, 404, "NOT_FOUND", "User not found");
       return;
     }
 
-    if (user.role === 'admin') {
-      sendError(res, 403, 'CANNOT_MODIFY_ADMIN', 'Cannot modify admin accounts');
+    if (user.role === "admin") {
+      sendError(res, 403, "CANNOT_MODIFY_ADMIN", "Cannot modify admin accounts");
       return;
     }
 
@@ -136,36 +142,36 @@ router.patch(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'deactivate_user',
-      entity: 'User',
+      action: "deactivate_user",
+      entity: "User",
       entityId: user._id.toString(),
     });
 
     sendSuccess(res, { isActive: user.isActive });
-  }),
+  })
 );
 
 // POST /users/:id/reset-password
 router.post(
-  '/:id/reset-password',
+  "/:id/reset-password",
   authenticateAdmin,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
     const adminId = req.admin!.id;
 
     if (id === adminId) {
-      sendError(res, 400, 'CANNOT_MODIFY_SELF', 'Cannot modify your own account');
+      sendError(res, 400, "CANNOT_MODIFY_SELF", "Cannot modify your own account");
       return;
     }
 
     const user = await User.findById(id);
     if (!user) {
-      sendError(res, 404, 'NOT_FOUND', 'User not found');
+      sendError(res, 404, "NOT_FOUND", "User not found");
       return;
     }
 
-    if (user.role === 'admin') {
-      sendError(res, 403, 'CANNOT_MODIFY_ADMIN', 'Cannot modify admin accounts');
+    if (user.role === "admin") {
+      sendError(res, 403, "CANNOT_MODIFY_ADMIN", "Cannot modify admin accounts");
       return;
     }
 
@@ -178,8 +184,8 @@ router.post(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'reset_user_password',
-      entity: 'User',
+      action: "reset_user_password",
+      entity: "User",
       entityId: user._id.toString(),
     });
 
@@ -188,7 +194,7 @@ router.post(
       temporaryPassword: tempPassword,
       mustChangePassword: true,
     });
-  }),
+  })
 );
 
 export default router;

@@ -1,10 +1,11 @@
-import { Router } from 'express';
-import { z } from 'zod';
-import { Question, AuditLog } from '../models/index.js';
-import { authenticateAdmin } from '../middleware/auth.js';
-import { validate } from '../middleware/validate.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
-import { sendSuccess, sendError } from '../utils/response.js';
+import { Router } from "express";
+import { z } from "zod";
+import { Types } from "mongoose";
+import { Question, AuditLog } from "../models/index.js";
+import { authenticateAdmin } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { sendSuccess, sendError } from "../utils/response.js";
 
 const router = Router();
 
@@ -12,8 +13,11 @@ const router = Router();
 const questionsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(20),
-  status: z.enum(['pending', 'answered', 'rejected']).optional(),
-  published: z.string().transform((val) => val === 'true').optional(),
+  status: z.enum(["pending", "answered", "rejected"]).optional(),
+  published: z
+    .string()
+    .transform((val) => val === "true")
+    .optional(),
 });
 
 const answerSchema = z.object({
@@ -24,11 +28,11 @@ const answerSchema = z.object({
 
 // GET /questions
 router.get(
-  '/',
+  "/",
   authenticateAdmin,
   validate({ query: questionsQuerySchema }),
   asyncHandler(async (req, res) => {
-    const { page, limit, status, published } = req.query;
+    const { page, limit, status, published } = questionsQuerySchema.parse(req.query);
 
     const filter: Record<string, any> = {};
     if (status) filter.status = status;
@@ -41,7 +45,7 @@ router.get(
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit)
-        .populate('answeredBy', 'name email')
+        .populate("answeredBy", "name email")
         .lean(),
       Question.countDocuments(filter),
     ]);
@@ -66,12 +70,12 @@ router.get(
         totalPages: Math.ceil(total / limit),
       },
     });
-  }),
+  })
 );
 
 // PATCH /questions/:id/answer
 router.patch(
-  '/:id/answer',
+  "/:id/answer",
   authenticateAdmin,
   validate({ body: answerSchema }),
   asyncHandler(async (req, res) => {
@@ -81,18 +85,18 @@ router.patch(
 
     const question = await Question.findById(id);
     if (!question) {
-      sendError(res, 404, 'NOT_FOUND', 'Question not found');
+      sendError(res, 404, "NOT_FOUND", "Question not found");
       return;
     }
 
-    if (question.status === 'rejected') {
-      sendError(res, 400, 'INVALID_STATUS', 'Cannot answer rejected questions');
+    if (question.status === "rejected") {
+      sendError(res, 400, "INVALID_STATUS", "Cannot answer rejected questions");
       return;
     }
 
-    question.status = 'answered';
+    question.status = "answered";
     question.answer = answer;
-    question.answeredBy = adminId;
+    question.answeredBy = new Types.ObjectId(adminId);
     question.isGeneralInfoLabel = isGeneralInfoLabel;
     question.isPublished = isPublished;
     await question.save();
@@ -100,8 +104,8 @@ router.patch(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'answer_question',
-      entity: 'Question',
+      action: "answer_question",
+      entity: "Question",
       entityId: question._id.toString(),
     });
 
@@ -110,12 +114,12 @@ router.patch(
       answer: question.answer,
       isPublished: question.isPublished,
     });
-  }),
+  })
 );
 
 // PATCH /questions/:id/publish
 router.patch(
-  '/:id/publish',
+  "/:id/publish",
   authenticateAdmin,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
@@ -123,12 +127,12 @@ router.patch(
 
     const question = await Question.findById(id);
     if (!question) {
-      sendError(res, 404, 'NOT_FOUND', 'Question not found');
+      sendError(res, 404, "NOT_FOUND", "Question not found");
       return;
     }
 
-    if (question.status !== 'answered') {
-      sendError(res, 400, 'INVALID_STATUS', 'Can only publish answered questions');
+    if (question.status !== "answered") {
+      sendError(res, 400, "INVALID_STATUS", "Can only publish answered questions");
       return;
     }
 
@@ -138,18 +142,18 @@ router.patch(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'publish_question',
-      entity: 'Question',
+      action: "publish_question",
+      entity: "Question",
       entityId: question._id.toString(),
     });
 
     sendSuccess(res, { isPublished: question.isPublished });
-  }),
+  })
 );
 
 // PATCH /questions/:id/unpublish
 router.patch(
-  '/:id/unpublish',
+  "/:id/unpublish",
   authenticateAdmin,
   asyncHandler(async (req, res) => {
     const { id } = req.params;
@@ -157,7 +161,7 @@ router.patch(
 
     const question = await Question.findById(id);
     if (!question) {
-      sendError(res, 404, 'NOT_FOUND', 'Question not found');
+      sendError(res, 404, "NOT_FOUND", "Question not found");
       return;
     }
 
@@ -167,13 +171,13 @@ router.patch(
     // Audit log
     await AuditLog.create({
       actorId: adminId,
-      action: 'unpublish_question',
-      entity: 'Question',
+      action: "unpublish_question",
+      entity: "Question",
       entityId: question._id.toString(),
     });
 
     sendSuccess(res, { isPublished: question.isPublished });
-  }),
+  })
 );
 
 export default router;

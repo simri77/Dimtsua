@@ -33,9 +33,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       >
         <HeartHandshake className="h-10 w-10 mb-3" aria-hidden="true" />
         {fallbackTitle && (
-          <p className="text-sm font-medium text-[#30243C] dark:text-[#F8F5FA]">
-            {fallbackTitle}
-          </p>
+          <p className="text-sm font-medium text-[#30243C] dark:text-[#F8F5FA]">{fallbackTitle}</p>
         )}
         {lowBandwidthMode && (
           <p className="text-xs text-[#563477]/80 dark:text-[#C2B8CB] mt-1">

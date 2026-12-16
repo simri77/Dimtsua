@@ -1,11 +1,5 @@
 import React, { useEffect } from 'react';
-import {
-  BrowserRouter,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-} from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 import { Layout } from './components/Layout';
@@ -33,7 +27,14 @@ function ScrollToTop() {
 }
 
 const ProtectedFollowUpRoute: React.FC = () => {
-  const { isAuthenticated } = useAppState();
+  const { isAuthenticated, authLoading } = useAppState();
+  if (authLoading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center text-sm text-[#30243C] dark:text-[#C2B8CB]">
+        Checking secure session...
+      </div>
+    );
+  }
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: '/follow-up' }} replace />;
   }

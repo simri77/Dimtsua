@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from "react-i18next";
 
 interface DataTableProps<T> {
   columns: {
@@ -8,7 +8,7 @@ interface DataTableProps<T> {
   }[];
   data: T[];
   loading?: boolean;
-  error?: string;
+  error?: string | Error | null;
   pagination?: {
     page: number;
     totalPages: number;
@@ -25,12 +25,12 @@ export function DataTable<T extends Record<string, any>>({
   pagination,
   emptyMessage,
 }: DataTableProps<T>) {
-  const { t } = useTranslation('common');
+  const { t } = useTranslation("common");
 
   if (loading) {
     return (
       <div className="hv-card flex items-center justify-center py-12">
-        <span className="text-fg-secondary">{t('loading')}</span>
+        <span className="text-fg-secondary">{t("loading")}</span>
       </div>
     );
   }
@@ -38,7 +38,7 @@ export function DataTable<T extends Record<string, any>>({
   if (error) {
     return (
       <div className="hv-card flex items-center justify-center py-12">
-        <span className="text-red-600">{error}</span>
+        <span className="text-red-600">{error instanceof Error ? error.message : error}</span>
       </div>
     );
   }
@@ -46,7 +46,7 @@ export function DataTable<T extends Record<string, any>>({
   if (data.length === 0) {
     return (
       <div className="hv-card flex items-center justify-center py-12">
-        <span className="text-fg-muted">{emptyMessage || t('noResults')}</span>
+        <span className="text-fg-muted">{emptyMessage || t("noResults")}</span>
       </div>
     );
   }
@@ -76,7 +76,7 @@ export function DataTable<T extends Record<string, any>>({
       {pagination && pagination.totalPages > 1 && (
         <div className="flex items-center justify-between px-4 py-3 border-t border-border">
           <span className="text-sm text-fg-secondary">
-            {t('page')} {pagination.page} {t('of')} {pagination.totalPages}
+            {t("page")} {pagination.page} {t("of")} {pagination.totalPages}
           </span>
           <div className="flex gap-2">
             <button
@@ -84,14 +84,14 @@ export function DataTable<T extends Record<string, any>>({
               disabled={pagination.page === 1}
               className="hv-btn-ghost disabled:opacity-50"
             >
-              {t('back')}
+              {t("back")}
             </button>
             <button
               onClick={() => pagination.onPageChange(pagination.page + 1)}
               disabled={pagination.page === pagination.totalPages}
               className="hv-btn-ghost disabled:opacity-50"
             >
-              {t('next')}
+              {t("next")}
             </button>
           </div>
         </div>

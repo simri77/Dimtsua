@@ -1,17 +1,17 @@
 // Keep in sync with backend/src/models/Organization.ts
-import mongoose, { Schema, type Document } from 'mongoose';
+import mongoose, { Schema, type Document } from "mongoose";
 
 export const ORGANIZATION_SERVICES = [
-  'counseling',
-  'legal',
-  'health',
-  'safety',
-  'police',
-  'information',
+  "counseling",
+  "legal",
+  "health",
+  "safety",
+  "police",
+  "information",
 ] as const;
 
 export type OrganizationService = (typeof ORGANIZATION_SERVICES)[number];
-export type OrganizationStatus = 'pending' | 'verified' | 'rejected' | 'suspended';
+export type OrganizationStatus = "pending" | "verified" | "rejected" | "suspended";
 
 export interface IOrganization extends Document {
   name: string;
@@ -22,7 +22,7 @@ export interface IOrganization extends Document {
     city: string;
     address: string;
     point: {
-      type: 'Point';
+      type: "Point";
       coordinates: [number, number]; // [lng, lat]
     };
   };
@@ -50,7 +50,7 @@ const organizationSchema = new Schema<IOrganization>(
       required: true,
       validate: {
         validator: (val: string[]) => Array.isArray(val) && val.length > 0,
-        message: 'At least one service must be specified',
+        message: "At least one service must be specified",
       },
     },
     location: {
@@ -60,8 +60,8 @@ const organizationSchema = new Schema<IOrganization>(
       point: {
         type: {
           type: String,
-          enum: ['Point'],
-          default: 'Point',
+          enum: ["Point"],
+          default: "Point",
           required: true,
         },
         coordinates: {
@@ -69,7 +69,7 @@ const organizationSchema = new Schema<IOrganization>(
           required: true,
           validate: {
             validator: (coords: number[]) => coords.length === 2,
-            message: 'GeoJSON point must contain [longitude, latitude]',
+            message: "GeoJSON point must contain [longitude, latitude]",
           },
         },
       },
@@ -84,18 +84,18 @@ const organizationSchema = new Schema<IOrganization>(
     verificationDocs: { type: [String], default: [] },
     status: {
       type: String,
-      enum: ['pending', 'verified', 'rejected', 'suspended'],
-      default: 'pending',
+      enum: ["pending", "verified", "rejected", "suspended"],
+      default: "pending",
     },
     lastCheckedAt: { type: Date },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
-organizationSchema.index({ 'location.point': '2dsphere' });
-organizationSchema.index({ status: 1, 'location.city': 1 });
+organizationSchema.index({ "location.point": "2dsphere" });
+organizationSchema.index({ status: 1, "location.city": 1 });
 organizationSchema.index({ status: 1, services: 1 });
 
-export const Organization = mongoose.model<IOrganization>('Organization', organizationSchema);
+export const Organization = mongoose.model<IOrganization>("Organization", organizationSchema);

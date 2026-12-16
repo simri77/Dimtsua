@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from "axios";
 
 export interface ApiErrorShape {
   code: string;
@@ -13,10 +13,10 @@ export interface ApiEnvelope<T> {
 }
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_ADMIN_API_URL || 'http://localhost:5001/api',
+  baseURL: import.meta.env.VITE_ADMIN_API_URL || "http://localhost:5001/api",
   withCredentials: true,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 

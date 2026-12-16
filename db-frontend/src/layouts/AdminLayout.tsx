@@ -1,7 +1,7 @@
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { useAdminSession, useLogoutMutation } from '../api/hooks';
-import { setAppLanguage } from '../i18n';
+import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAdminSession, useLogoutMutation } from "../api/hooks";
+import { setAppLanguage } from "../i18n";
 
 export function AdminLayout() {
   const { t } = useTranslation();
@@ -12,23 +12,23 @@ export function AdminLayout() {
 
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
-    navigate('/login');
+    navigate("/login");
   };
 
-  const handleLanguageChange = (lang: 'am' | 'om' | 'en') => {
+  const handleLanguageChange = (lang: "am" | "om" | "en") => {
     setAppLanguage(lang);
   };
 
   const navItems = [
-    { path: '/', key: 'nav.dashboard' },
-    { path: '/organizations', key: 'nav.organizations' },
-    { path: '/stories', key: 'nav.stories' },
-    { path: '/questions', key: 'nav.questions' },
-    { path: '/materials', key: 'nav.materials' },
-    { path: '/safety-reports', key: 'nav.safetyReports' },
-    { path: '/users', key: 'nav.users' },
-    { path: '/audit-logs', key: 'nav.auditLogs' },
-    { path: '/metrics', key: 'nav.metrics' },
+    { path: "/", key: "nav.dashboard" },
+    { path: "/organizations", key: "nav.organizations" },
+    { path: "/stories", key: "nav.stories" },
+    { path: "/questions", key: "nav.questions" },
+    { path: "/materials", key: "nav.materials" },
+    { path: "/safety-reports", key: "nav.safetyReports" },
+    { path: "/users", key: "nav.users" },
+    { path: "/audit-logs", key: "nav.auditLogs" },
+    { path: "/metrics", key: "nav.metrics" },
   ];
 
   return (
@@ -39,14 +39,17 @@ export function AdminLayout() {
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-4">
               <h1 className="text-xl font-bold text-primary">
-                {t('brand.title')} <span className="text-sm font-normal text-fg-secondary">| {t('brand.subtitle')}</span>
+                {t("brand.title")}{" "}
+                <span className="text-sm font-normal text-fg-secondary">
+                  | {t("brand.subtitle")}
+                </span>
               </h1>
             </div>
             <div className="flex items-center gap-4">
               {/* Language selector */}
               <select
-                value={localStorage.getItem('hv_admin_lang') || 'am'}
-                onChange={(e) => handleLanguageChange(e.target.value as 'am' | 'om' | 'en')}
+                value={localStorage.getItem("hv_admin_lang") || "am"}
+                onChange={(e) => handleLanguageChange(e.target.value as "am" | "om" | "en")}
                 className="hv-input py-1.5 px-2 text-sm w-24"
               >
                 <option value="am">አማርኛ</option>
@@ -55,7 +58,7 @@ export function AdminLayout() {
               </select>
               <span className="text-sm text-fg-secondary">{user?.name}</span>
               <button onClick={handleLogout} className="hv-btn-ghost text-sm">
-                {t('nav.logout')}
+                {t("nav.logout")}
               </button>
             </div>
           </div>
@@ -76,8 +79,8 @@ export function AdminLayout() {
                         to={item.path}
                         className={`block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                           isActive
-                            ? 'bg-primary text-on-primary'
-                            : 'text-fg-secondary hover:bg-surface hover:text-fg'
+                            ? "bg-primary text-on-primary"
+                            : "text-fg-secondary hover:bg-surface hover:text-fg"
                         }`}
                       >
                         {t(item.key)}

@@ -56,7 +56,8 @@
   --color-on-primary: var(--hv-on-primary);
   --color-focus-ring: var(--hv-focus-ring);
 
-  --font-sans: 'Noto Sans Ethiopic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans:
+    "Noto Sans Ethiopic", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @layer base {

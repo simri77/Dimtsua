@@ -1,5 +1,5 @@
-import { Navigate } from 'react-router-dom';
-import { useAdminSession } from '../api/hooks';
+import { Navigate } from "react-router-dom";
+import { useAdminSession } from "../api/hooks";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;

@@ -1,10 +1,11 @@
 import mongoose, { Schema, type Document, type Types } from 'mongoose';
 
-export type UserRole = 'admin' | 'org_admin' | 'volunteer';
+export type UserRole = 'admin' | 'org_admin' | 'volunteer' | 'user';
 
 export interface IUser extends Document {
-  name: string;
-  email: string;
+  name?: string;
+  email?: string;
+  username?: string;
   passwordHash: string;
   role: UserRole;
   organizationId?: Types.ObjectId;
@@ -15,12 +16,13 @@ export interface IUser extends Document {
 
 const userSchema = new Schema<IUser>(
   {
-    name: { type: String, required: true, trim: true, maxlength: 120 },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    name: { type: String, trim: true, maxlength: 120 },
+    email: { type: String, lowercase: true, trim: true, sparse: true, unique: true },
+    username: { type: String, lowercase: true, trim: true, sparse: true, unique: true },
     passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ['admin', 'org_admin', 'volunteer'],
+      enum: ['admin', 'org_admin', 'volunteer', 'user'],
       required: true,
     },
     organizationId: {

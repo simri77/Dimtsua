@@ -55,11 +55,7 @@ export const AudioGuide: React.FC<AudioGuideProps> = ({
       setProgress(0);
     }
 
-    if (
-      language === 'en' &&
-      typeof window !== 'undefined' &&
-      'speechSynthesis' in window
-    ) {
+    if (language === 'en' && typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(transcript);
@@ -129,9 +125,7 @@ export const AudioGuide: React.FC<AudioGuideProps> = ({
             </p>
             <p
               className={`text-xs mt-0.5 tabular-nums ${
-                isDarkSurface
-                  ? 'text-[#E8DDF1]/80'
-                  : 'text-[#563477]/80 dark:text-[#C2B8CB]'
+                isDarkSurface ? 'text-[#E8DDF1]/80' : 'text-[#563477]/80 dark:text-[#C2B8CB]'
               }`}
             >
               Audio guidance placeholder · {durationLabel}
@@ -198,9 +192,7 @@ export const AudioGuide: React.FC<AudioGuideProps> = ({
         </div>
         <p
           className={`text-xs mt-2 leading-relaxed ${
-            isDarkSurface
-              ? 'text-[#E8DDF1]/85'
-              : 'text-[#30243C]/75 dark:text-[#C2B8CB]'
+            isDarkSurface ? 'text-[#E8DDF1]/85' : 'text-[#30243C]/75 dark:text-[#C2B8CB]'
           }`}
         >
           {transcript}

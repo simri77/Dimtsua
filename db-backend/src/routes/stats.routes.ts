@@ -1,11 +1,11 @@
-import { Router } from 'express';
-import { z } from 'zod';
-import { Organization, Story, Question, SafetyReport, SupportRequest } from '../models/index.js';
-import { authenticateAdmin } from '../middleware/auth.js';
-import { validate } from '../middleware/validate.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
-import { sendSuccess } from '../utils/response.js';
-import { env } from '../config/env.js';
+import { Router } from "express";
+import { z } from "zod";
+import { Organization, Story, Question, SafetyReport, SupportRequest } from "../models/index.js";
+import { authenticateAdmin } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { sendSuccess } from "../utils/response.js";
+import { env } from "../config/env.js";
 
 const router = Router();
 
@@ -16,40 +16,40 @@ const statsQuerySchema = z.object({
 
 // GET /stats
 router.get(
-  '/',
+  "/",
   authenticateAdmin,
   validate({ query: statsQuerySchema }),
   asyncHandler(async (req, res) => {
     const { organizationId } = req.query;
 
     // Pending organizations
-    const pendingOrgs = await Organization.countDocuments({ status: 'pending' });
+    const pendingOrgs = await Organization.countDocuments({ status: "pending" });
 
     // Pending stories
-    const pendingStories = await Story.countDocuments({ status: 'pending' });
+    const pendingStories = await Story.countDocuments({ status: "pending" });
 
     // Unanswered questions
-    const unansweredQuestions = await Question.countDocuments({ status: 'pending' });
+    const unansweredQuestions = await Question.countDocuments({ status: "pending" });
 
     // Open safety reports
-    const openSafetyReports = await SafetyReport.countDocuments({ status: 'open' });
+    const openSafetyReports = await SafetyReport.countDocuments({ status: "open" });
 
     // Overdue re-checks (verified orgs not checked in ORG_RECHECK_DAYS)
     const overdueDate = new Date();
     overdueDate.setDate(overdueDate.getDate() - env.ORG_RECHECK_DAYS);
     const overdueRechecks = await Organization.countDocuments({
-      status: 'verified',
+      status: "verified",
       lastCheckedAt: { $lt: overdueDate },
     });
 
     // Verified organizations
-    const verifiedOrgs = await Organization.countDocuments({ status: 'verified' });
+    const verifiedOrgs = await Organization.countDocuments({ status: "verified" });
 
     // Request counts by status (admin sees only non-sensitive fields)
     const requestStatusCounts = await SupportRequest.aggregate([
       {
         $group: {
-          _id: '$status',
+          _id: "$status",
           count: { $sum: 1 },
         },
       },
@@ -62,7 +62,7 @@ router.get(
 
     // Requests referred with consent
     const referredWithConsent = await SupportRequest.countDocuments({
-      status: { $in: ['referred', 'in_review', 'responded', 'closed'] },
+      status: { $in: ["referred", "in_review", "responded", "closed"] },
       consentToShare: true,
     });
 
@@ -70,32 +70,29 @@ router.get(
     const avgResponseTime = await SupportRequest.aggregate([
       {
         $match: {
-          status: { $in: ['responded', 'closed'] },
-          'updates.0': { $exists: true },
+          status: { $in: ["responded", "closed"] },
+          "updates.0": { $exists: true },
         },
       },
       {
         $project: {
           createdAt: 1,
           firstResponseTime: {
-            $arrayElemAt: ['$updates.createdAt', 0],
+            $arrayElemAt: ["$updates.createdAt", 0],
           },
         },
       },
       {
         $project: {
           responseHours: {
-            $divide: [
-              { $subtract: ['$firstResponseTime', '$createdAt'] },
-              1000 * 60 * 60,
-            ],
+            $divide: [{ $subtract: ["$firstResponseTime", "$createdAt"] }, 1000 * 60 * 60],
           },
         },
       },
       {
         $group: {
           _id: null,
-          avgHours: { $avg: '$responseHours' },
+          avgHours: { $avg: "$responseHours" },
         },
       },
     ]);
@@ -106,28 +103,28 @@ router.get(
     const orgAvgResponseTime = await SupportRequest.aggregate([
       {
         $match: {
-          status: { $in: ['responded', 'closed'] },
+          status: { $in: ["responded", "closed"] },
           organizationId: { $exists: true },
         },
       },
       {
         $lookup: {
-          from: 'organizations',
-          localField: 'organizationId',
-          foreignField: '_id',
-          as: 'org',
+          from: "organizations",
+          localField: "organizationId",
+          foreignField: "_id",
+          as: "org",
         },
       },
       {
-        $unwind: '$org',
+        $unwind: "$org",
       },
       {
         $project: {
-          orgId: '$organizationId',
-          orgName: '$org.name',
+          orgId: "$organizationId",
+          orgName: "$org.name",
           createdAt: 1,
           firstResponseTime: {
-            $arrayElemAt: ['$updates.createdAt', 0],
+            $arrayElemAt: ["$updates.createdAt", 0],
           },
         },
       },
@@ -136,18 +133,15 @@ router.get(
           orgId: 1,
           orgName: 1,
           responseHours: {
-            $divide: [
-              { $subtract: ['$firstResponseTime', '$createdAt'] },
-              1000 * 60 * 60,
-            ],
+            $divide: [{ $subtract: ["$firstResponseTime", "$createdAt"] }, 1000 * 60 * 60],
           },
         },
       },
       {
         $group: {
-          _id: '$orgId',
-          orgName: { $first: '$orgName' },
-          avgHours: { $avg: '$responseHours' },
+          _id: "$orgId",
+          orgName: { $first: "$orgName" },
+          avgHours: { $avg: "$responseHours" },
           requestCount: { $sum: 1 },
         },
       },
@@ -170,7 +164,7 @@ router.get(
         requestCount: item.requestCount,
       })),
     });
-  }),
+  })
 );
 
 export default router;

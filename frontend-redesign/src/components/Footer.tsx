@@ -5,8 +5,7 @@ import { useAppState } from '../context/AppStateContext';
 import { BrandLogo } from './BrandLogo';
 
 export const Footer: React.FC = () => {
-  const { t, lowBandwidthMode, toggleLowBandwidthMode, isAuthenticated } =
-    useAppState();
+  const { t, lowBandwidthMode, toggleLowBandwidthMode, isAuthenticated } = useAppState();
 
   return (
     <footer className="bg-[#30243C] dark:bg-[#17121F] text-white border-t border-[#563477]/50 dark:border-[#A98BCB]/20 transition-colors duration-200">
@@ -16,8 +15,7 @@ export const Footer: React.FC = () => {
             <div className="flex items-center gap-3">
               <BrandLogo size="sm" />
               <p className="text-base font-bold text-white">
-                {t.brandName}{' '}
-                <span className="text-[#D6B879]">({t.brandEthiopic})</span>
+                {t.brandName} <span className="text-[#D6B879]">({t.brandEthiopic})</span>
               </p>
             </div>
             <p className="mt-3.5 text-sm text-[#E8DDF1]/80 dark:text-[#C2B8CB] leading-relaxed">
@@ -36,17 +34,13 @@ export const Footer: React.FC = () => {
             >
               <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
-                {lowBandwidthMode
-                  ? 'Low-Bandwidth Mode: On'
-                  : 'Switch to Low-Bandwidth Mode'}
+                {lowBandwidthMode ? 'Low-Bandwidth Mode: On' : 'Switch to Low-Bandwidth Mode'}
               </span>
             </button>
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-[#D6B879]">
-              {t.footer.platformLinks}
-            </p>
+            <p className="text-sm font-semibold text-[#D6B879]">{t.footer.platformLinks}</p>
             <ul className="mt-3.5 space-y-2.5 text-sm text-[#E8DDF1]/85 dark:text-[#C2B8CB]">
               <li>
                 <Link to="/need-help" className="hover:text-[#D6B879] transition-colors">
@@ -90,9 +84,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-[#D6B879]">
-              {t.footer.supportLinks}
-            </p>
+            <p className="text-sm font-semibold text-[#D6B879]">{t.footer.supportLinks}</p>
             <ul className="mt-3.5 space-y-2.5 text-sm text-[#E8DDF1]/85 dark:text-[#C2B8CB]">
               <li>
                 <Link to="/about" className="hover:text-[#D6B879] transition-colors">
@@ -124,17 +116,13 @@ export const Footer: React.FC = () => {
 
           <div className="space-y-4">
             <div>
-              <p className="text-sm font-semibold text-[#D6B879]">
-                {t.footer.privacyTitle}
-              </p>
+              <p className="text-sm font-semibold text-[#D6B879]">{t.footer.privacyTitle}</p>
               <p className="mt-2 text-xs text-[#E8DDF1]/80 dark:text-[#C2B8CB] leading-relaxed">
                 {t.footer.privacyNote}
               </p>
             </div>
             <div>
-              <p className="text-sm font-semibold text-[#D6B879]">
-                {t.footer.contactTitle}
-              </p>
+              <p className="text-sm font-semibold text-[#D6B879]">{t.footer.contactTitle}</p>
               <p className="mt-1.5 text-xs text-[#E8DDF1]/80 dark:text-[#C2B8CB] leading-relaxed">
                 {t.footer.contactDemoNote}
               </p>
@@ -144,9 +132,7 @@ export const Footer: React.FC = () => {
 
         <div className="mt-12 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#E8DDF1]/70 dark:text-[#C2B8CB]">
           <p>{t.footer.copyright}</p>
-          <p>
-            Explicit consent before referrals · Demonstration data only
-          </p>
+          <p>Explicit consent before referrals · Demonstration data only</p>
         </div>
       </div>
     </footer>

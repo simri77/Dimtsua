@@ -14,8 +14,8 @@ npm run dev  # Starts on http://localhost:5174
 
 ## Environment Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
+| Variable             | Description        | Default                     |
+| -------------------- | ------------------ | --------------------------- |
 | `VITE_ADMIN_API_URL` | Admin API base URL | `http://localhost:5001/api` |
 
 ## Scripts
@@ -62,15 +62,15 @@ npm run dev  # Starts on http://localhost:5174
 
 ## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| `'vite' is not recognized` | Run `npm install` inside db-frontend directory |
-| `EADDRINUSE` error | Port 5174 is in use. Stop the conflicting process |
-| `API connection failed` | Ensure admin backend is running on port 5001 |
+| Issue                        | Solution                                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `'vite' is not recognized`   | Run `npm install` inside db-frontend directory                                                                 |
+| `EADDRINUSE` error           | Port 5174 is in use. Stop the conflicting process                                                              |
+| `API connection failed`      | Ensure admin backend is running on port 5001                                                                   |
 | `PowerShell npm.ps1 blocked` | Use `npm.cmd` instead of `npm`, or run: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` |
-| `CORS error` | Check ADMIN_CORS_ORIGINS in db-backend/.env includes http://localhost:5174 |
-| `Login fails` | Verify admin backend is running and credentials are correct |
-| `Blank page after login` | Check browser console for errors, verify API is responding |
+| `CORS error`                 | Check ADMIN_CORS_ORIGINS in db-backend/.env includes http://localhost:5174                                     |
+| `Login fails`                | Verify admin backend is running and credentials are correct                                                    |
+| `Blank page after login`     | Check browser console for errors, verify API is responding                                                     |
 
 ## Admin Credentials
 

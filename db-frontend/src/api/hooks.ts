@@ -1,12 +1,12 @@
-import axios from 'axios';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient, type ApiEnvelope } from './client';
+import axios from "axios";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiClient, type ApiEnvelope } from "./client";
 
 export interface AdminUser {
   id: string;
   name: string;
   email: string;
-  role: 'admin';
+  role: "admin";
   mustChangePassword: boolean;
 }
 
@@ -29,7 +29,7 @@ export interface Organization {
     website?: string;
   };
   verificationDocs: string[];
-  status: 'pending' | 'verified' | 'rejected' | 'suspended';
+  status: "pending" | "verified" | "rejected" | "suspended";
   lastCheckedAt?: string;
   createdAt: string;
   updatedAt: string;
@@ -39,8 +39,8 @@ export interface Story {
   id: string;
   content: string;
   purpose: string;
-  language: 'am' | 'om' | 'en';
-  status: 'pending' | 'approved' | 'rejected' | 'removed';
+  language: "am" | "om" | "en";
+  status: "pending" | "approved" | "rejected" | "removed";
   moderationNote?: string;
   redactedBy?: string;
   redactedAt?: string;
@@ -52,8 +52,8 @@ export interface Story {
 export interface Question {
   id: string;
   text: string;
-  language: 'am' | 'om' | 'en';
-  status: 'pending' | 'answered' | 'rejected';
+  language: "am" | "om" | "en";
+  status: "pending" | "answered" | "rejected";
   answer?: string;
   answeredBy?: { name: string; email: string };
   isGeneralInfoLabel: boolean;
@@ -66,9 +66,9 @@ export interface Material {
   id: string;
   title: string;
   body: string;
-  language: 'am' | 'om' | 'en';
+  language: "am" | "om" | "en";
   category: string;
-  status: 'draft' | 'published';
+  status: "draft" | "published";
   createdAt: string;
   updatedAt: string;
 }
@@ -79,7 +79,7 @@ export interface SafetyReport {
   targetType: string;
   targetId?: string;
   description: string;
-  status: 'open' | 'in_review' | 'resolved' | 'dismissed';
+  status: "open" | "in_review" | "resolved" | "dismissed";
   adminNote?: string;
   resolvedBy?: { name: string; email: string };
   resolvedAt?: string;
@@ -91,7 +91,7 @@ export interface StaffUser {
   id: string;
   name: string;
   email: string;
-  role: 'org_admin' | 'volunteer';
+  role: "org_admin" | "volunteer";
   organizationId?: string;
   organizationName?: string;
   isActive: boolean;
@@ -139,11 +139,11 @@ export interface PaginatedResponse<T> {
 // Auth hooks
 export function useAdminSession() {
   return useQuery({
-    queryKey: ['auth', 'me'],
+    queryKey: ["auth", "me"],
     retry: false,
     queryFn: async () => {
       try {
-        const res = await apiClient.get<ApiEnvelope<{ user: AdminUser }>>('/auth/me');
+        const res = await apiClient.get<ApiEnvelope<{ user: AdminUser }>>("/auth/me");
         return res.data.data?.user ?? null;
       } catch (error) {
         if (axios.isAxiosError(error) && error.response?.status === 401) {
@@ -159,11 +159,11 @@ export function useLoginMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (body: { email: string; password: string }) => {
-      const res = await apiClient.post<ApiEnvelope<{ user: AdminUser }>>('/auth/login', body);
+      const res = await apiClient.post<ApiEnvelope<{ user: AdminUser }>>("/auth/login", body);
       return res.data.data!.user;
     },
     onSuccess: (user) => {
-      queryClient.setQueryData(['auth', 'me'], user);
+      queryClient.setQueryData(["auth", "me"], user);
     },
   });
 }
@@ -172,10 +172,10 @@ export function useLogoutMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await apiClient.post('/auth/logout');
+      await apiClient.post("/auth/logout");
     },
     onSuccess: () => {
-      queryClient.setQueryData(['auth', 'me'], null);
+      queryClient.setQueryData(["auth", "me"], null);
     },
   });
 }
@@ -183,7 +183,7 @@ export function useLogoutMutation() {
 export function useChangePasswordMutation() {
   return useMutation({
     mutationFn: async (body: { currentPassword: string; newPassword: string }) => {
-      await apiClient.post('/auth/change-password', body);
+      await apiClient.post("/auth/change-password", body);
     },
   });
 }
@@ -191,9 +191,9 @@ export function useChangePasswordMutation() {
 // Stats hook
 export function useStats() {
   return useQuery({
-    queryKey: ['stats'],
+    queryKey: ["stats"],
     queryFn: async () => {
-      const res = await apiClient.get<ApiEnvelope<Stats>>('/stats');
+      const res = await apiClient.get<ApiEnvelope<Stats>>("/stats");
       return res.data.data!;
     },
   });
@@ -208,11 +208,11 @@ export function useOrganizations(params: {
   overdue?: boolean;
 }) {
   return useQuery({
-    queryKey: ['organizations', params],
+    queryKey: ["organizations", params],
     queryFn: async () => {
       const res = await apiClient.get<
         ApiEnvelope<{ organizations: Organization[]; pagination: any }>
-      >('/organizations', { params });
+      >("/organizations", { params });
       return {
         items: res.data.data!.organizations,
         pagination: res.data.data!.pagination,
@@ -223,7 +223,7 @@ export function useOrganizations(params: {
 
 export function useOrganization(id: string) {
   return useQuery({
-    queryKey: ['organizations', id],
+    queryKey: ["organizations", id],
     queryFn: async () => {
       const res = await apiClient.get<ApiEnvelope<Organization>>(`/organizations/${id}`);
       return res.data.data!;
@@ -235,12 +235,18 @@ export function useOrganization(id: string) {
 export function useVerifyOrganizationMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, body }: { id: string; body: { orgAdminEmail: string; orgAdminName: string } }) => {
+    mutationFn: async ({
+      id,
+      body,
+    }: {
+      id: string;
+      body: { orgAdminEmail: string; orgAdminName: string };
+    }) => {
       const res = await apiClient.patch<ApiEnvelope<any>>(`/organizations/${id}/verify`, body);
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      queryClient.invalidateQueries({ queryKey: ["organizations"] });
     },
   });
 }
@@ -253,7 +259,7 @@ export function useRejectOrganizationMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      queryClient.invalidateQueries({ queryKey: ["organizations"] });
     },
   });
 }
@@ -266,7 +272,7 @@ export function useSuspendOrganizationMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      queryClient.invalidateQueries({ queryKey: ["organizations"] });
     },
   });
 }
@@ -279,7 +285,7 @@ export function useUnsuspendOrganizationMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      queryClient.invalidateQueries({ queryKey: ["organizations"] });
     },
   });
 }
@@ -288,11 +294,14 @@ export function useRecheckOrganizationMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, body }: { id: string; body?: { note?: string } }) => {
-      const res = await apiClient.patch<ApiEnvelope<any>>(`/organizations/${id}/recheck`, body || {});
+      const res = await apiClient.patch<ApiEnvelope<any>>(
+        `/organizations/${id}/recheck`,
+        body || {}
+      );
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['organizations'] });
+      queryClient.invalidateQueries({ queryKey: ["organizations"] });
     },
   });
 }
@@ -306,11 +315,14 @@ export function useStories(params: {
   language?: string;
 }) {
   return useQuery({
-    queryKey: ['stories', params],
+    queryKey: ["stories", params],
     queryFn: async () => {
-      const res = await apiClient.get<ApiEnvelope<{ stories: Story[]; pagination: any }>>('/stories', {
-        params,
-      });
+      const res = await apiClient.get<ApiEnvelope<{ stories: Story[]; pagination: any }>>(
+        "/stories",
+        {
+          params,
+        }
+      );
       return {
         items: res.data.data!.stories,
         pagination: res.data.data!.pagination,
@@ -321,7 +333,7 @@ export function useStories(params: {
 
 export function useStory(id: string) {
   return useQuery({
-    queryKey: ['stories', id],
+    queryKey: ["stories", id],
     queryFn: async () => {
       const res = await apiClient.get<ApiEnvelope<Story>>(`/stories/${id}`);
       return res.data.data!;
@@ -338,7 +350,7 @@ export function useApproveStoryMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['stories'] });
+      queryClient.invalidateQueries({ queryKey: ["stories"] });
     },
   });
 }
@@ -351,7 +363,7 @@ export function useRejectStoryMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['stories'] });
+      queryClient.invalidateQueries({ queryKey: ["stories"] });
     },
   });
 }
@@ -364,7 +376,7 @@ export function useRemoveStoryMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['stories'] });
+      queryClient.invalidateQueries({ queryKey: ["stories"] });
     },
   });
 }
@@ -377,16 +389,18 @@ export function useRedactStoryMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['stories'] });
+      queryClient.invalidateQueries({ queryKey: ["stories"] });
     },
   });
 }
 
 export function useStoryRemovalRequests() {
   return useQuery({
-    queryKey: ['stories', 'removal-requests'],
+    queryKey: ["stories", "removal-requests"],
     queryFn: async () => {
-      const res = await apiClient.get<ApiEnvelope<{ stories: Story[] }>>('/stories/removal-requests');
+      const res = await apiClient.get<ApiEnvelope<{ stories: Story[] }>>(
+        "/stories/removal-requests"
+      );
       return res.data.data!.stories;
     },
   });
@@ -400,20 +414,28 @@ export function useProcessStoryRemovalMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['stories'] });
-      queryClient.invalidateQueries({ queryKey: ['stories', 'removal-requests'] });
+      queryClient.invalidateQueries({ queryKey: ["stories"] });
+      queryClient.invalidateQueries({ queryKey: ["stories", "removal-requests"] });
     },
   });
 }
 
 // Questions hooks
-export function useQuestions(params: { page?: number; limit?: number; status?: string; published?: boolean }) {
+export function useQuestions(params: {
+  page?: number;
+  limit?: number;
+  status?: string;
+  published?: boolean;
+}) {
   return useQuery({
-    queryKey: ['questions', params],
+    queryKey: ["questions", params],
     queryFn: async () => {
-      const res = await apiClient.get<ApiEnvelope<{ questions: Question[]; pagination: any }>>('/questions', {
-        params,
-      });
+      const res = await apiClient.get<ApiEnvelope<{ questions: Question[]; pagination: any }>>(
+        "/questions",
+        {
+          params,
+        }
+      );
       return {
         items: res.data.data!.questions,
         pagination: res.data.data!.pagination,
@@ -436,7 +458,7 @@ export function useAnswerQuestionMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['questions'] });
+      queryClient.invalidateQueries({ queryKey: ["questions"] });
     },
   });
 }
@@ -449,7 +471,7 @@ export function usePublishQuestionMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['questions'] });
+      queryClient.invalidateQueries({ queryKey: ["questions"] });
     },
   });
 }
@@ -462,7 +484,7 @@ export function useUnpublishQuestionMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['questions'] });
+      queryClient.invalidateQueries({ queryKey: ["questions"] });
     },
   });
 }
@@ -476,11 +498,14 @@ export function useMaterials(params: {
   status?: string;
 }) {
   return useQuery({
-    queryKey: ['materials', params],
+    queryKey: ["materials", params],
     queryFn: async () => {
-      const res = await apiClient.get<ApiEnvelope<{ materials: Material[]; pagination: any }>>('/materials', {
-        params,
-      });
+      const res = await apiClient.get<ApiEnvelope<{ materials: Material[]; pagination: any }>>(
+        "/materials",
+        {
+          params,
+        }
+      );
       return {
         items: res.data.data!.materials,
         pagination: res.data.data!.pagination,
@@ -491,7 +516,7 @@ export function useMaterials(params: {
 
 export function useMaterial(id: string) {
   return useQuery({
-    queryKey: ['materials', id],
+    queryKey: ["materials", id],
     queryFn: async () => {
       const res = await apiClient.get<ApiEnvelope<Material>>(`/materials/${id}`);
       return res.data.data!;
@@ -510,11 +535,11 @@ export function useCreateMaterialMutation() {
       category: string;
       status: string;
     }) => {
-      const res = await apiClient.post<ApiEnvelope<Material>>('/materials', body);
+      const res = await apiClient.post<ApiEnvelope<Material>>("/materials", body);
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['materials'] });
+      queryClient.invalidateQueries({ queryKey: ["materials"] });
     },
   });
 }
@@ -539,7 +564,7 @@ export function useUpdateMaterialMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['materials'] });
+      queryClient.invalidateQueries({ queryKey: ["materials"] });
     },
   });
 }
@@ -551,7 +576,7 @@ export function useDeleteMaterialMutation() {
       await apiClient.delete(`/materials/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['materials'] });
+      queryClient.invalidateQueries({ queryKey: ["materials"] });
     },
   });
 }
@@ -565,11 +590,12 @@ export function useSafetyReports(params: {
   targetType?: string;
 }) {
   return useQuery({
-    queryKey: ['safety-reports', params],
+    queryKey: ["safety-reports", params],
     queryFn: async () => {
-      const res = await apiClient.get<
-        ApiEnvelope<{ reports: SafetyReport[]; pagination: any }>
-      >('/safety-reports', { params });
+      const res = await apiClient.get<ApiEnvelope<{ reports: SafetyReport[]; pagination: any }>>(
+        "/safety-reports",
+        { params }
+      );
       return {
         items: res.data.data!.reports,
         pagination: res.data.data!.pagination,
@@ -580,7 +606,7 @@ export function useSafetyReports(params: {
 
 export function useSafetyReport(id: string) {
   return useQuery({
-    queryKey: ['safety-reports', id],
+    queryKey: ["safety-reports", id],
     queryFn: async () => {
       const res = await apiClient.get<ApiEnvelope<SafetyReport>>(`/safety-reports/${id}`);
       return res.data.data!;
@@ -603,7 +629,7 @@ export function useUpdateSafetyReportMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['safety-reports'] });
+      queryClient.invalidateQueries({ queryKey: ["safety-reports"] });
     },
   });
 }
@@ -617,11 +643,14 @@ export function useUsers(params: {
   active?: boolean;
 }) {
   return useQuery({
-    queryKey: ['users', params],
+    queryKey: ["users", params],
     queryFn: async () => {
-      const res = await apiClient.get<ApiEnvelope<{ users: StaffUser[]; pagination: any }>>('/users', {
-        params,
-      });
+      const res = await apiClient.get<ApiEnvelope<{ users: StaffUser[]; pagination: any }>>(
+        "/users",
+        {
+          params,
+        }
+      );
       return {
         items: res.data.data!.users,
         pagination: res.data.data!.pagination,
@@ -638,7 +667,7 @@ export function useActivateUserMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
 }
@@ -651,7 +680,7 @@ export function useDeactivateUserMutation() {
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
 }
@@ -660,11 +689,13 @@ export function useResetUserPasswordMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = await apiClient.post<ApiEnvelope<{ temporaryPassword: string }>>(`/users/${id}/reset-password`);
+      const res = await apiClient.post<ApiEnvelope<{ temporaryPassword: string }>>(
+        `/users/${id}/reset-password`
+      );
       return res.data.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
     },
   });
 }
@@ -680,11 +711,14 @@ export function useAuditLogs(params: {
   endDate?: string;
 }) {
   return useQuery({
-    queryKey: ['audit-logs', params],
+    queryKey: ["audit-logs", params],
     queryFn: async () => {
-      const res = await apiClient.get<ApiEnvelope<{ logs: AuditLog[]; pagination: any }>>('/audit-logs', {
-        params,
-      });
+      const res = await apiClient.get<ApiEnvelope<{ logs: AuditLog[]; pagination: any }>>(
+        "/audit-logs",
+        {
+          params,
+        }
+      );
       return {
         items: res.data.data!.logs,
         pagination: res.data.data!.pagination,

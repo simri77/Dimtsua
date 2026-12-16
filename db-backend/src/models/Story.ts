@@ -1,16 +1,16 @@
 // Keep in sync with backend/src/models/Story.ts
-import mongoose, { Schema, type Document } from 'mongoose';
+import mongoose, { Schema, type Document } from "mongoose";
 
 export const STORY_PURPOSES = [
-  'request_help',
-  'awareness',
-  'inspiration',
-  'sharing',
-  'advice',
-  'other',
+  "request_help",
+  "awareness",
+  "inspiration",
+  "sharing",
+  "advice",
+  "other",
 ] as const;
 
-export const STORY_STATUSES = ['pending', 'approved', 'rejected', 'removed'] as const;
+export const STORY_STATUSES = ["pending", "approved", "rejected", "removed"] as const;
 
 export type StoryPurpose = (typeof STORY_PURPOSES)[number];
 export type StoryStatus = (typeof STORY_STATUSES)[number];
@@ -18,7 +18,7 @@ export type StoryStatus = (typeof STORY_STATUSES)[number];
 export interface IStory extends Document {
   content: string;
   purpose: StoryPurpose;
-  language: 'am' | 'om' | 'en';
+  language: "am" | "om" | "en";
   status: StoryStatus;
   moderationNote?: string;
   removalTokenHash: string;
@@ -36,18 +36,18 @@ const storySchema = new Schema<IStory>(
       type: String,
       enum: STORY_PURPOSES,
       required: true,
-      default: 'sharing',
+      default: "sharing",
     },
     language: {
       type: String,
-      enum: ['am', 'om', 'en'],
+      enum: ["am", "om", "en"],
       required: true,
-      default: 'am',
+      default: "am",
     },
     status: {
       type: String,
       enum: STORY_STATUSES,
-      default: 'pending',
+      default: "pending",
     },
     moderationNote: { type: String, trim: true, maxlength: 500 },
     removalTokenHash: { type: String, required: true, select: false },
@@ -57,10 +57,10 @@ const storySchema = new Schema<IStory>(
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 storySchema.index({ status: 1, createdAt: -1 });
 storySchema.index({ language: 1, status: 1 });
 
-export const Story = mongoose.model<IStory>('Story', storySchema);
+export const Story = mongoose.model<IStory>("Story", storySchema);

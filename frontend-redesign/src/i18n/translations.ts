@@ -199,8 +199,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
         'የአማርኛ ቋንቋ ተመርጧል። ለደህንነት እና ለህክምና/ህጋዊ ትክክለኛነት የተረጋገጠ የአማርኛ ትርጉም እስኪጠናቀቅ ድረስ ወሳኝ መመሪያዎች በእንግሊዝኛ ማጣቀሻ ይታያሉ።',
     },
     footer: {
-      tagline:
-        'በገጠር ኢትዮጵያ የሚገኙ ልጃገረዶችና ሴቶች በክብር እና በፈቃድ ድጋፍ እንዲያገኙ የሚያግዝ መድረክ።',
+      tagline: 'በገጠር ኢትዮጵያ የሚገኙ ልጃገረዶችና ሴቶች በክብር እና በፈቃድ ድጋፍ እንዲያገኙ የሚያግዝ መድረክ።',
       platformLinks: 'ድጋፍ እና እርምጃዎች',
       supportLinks: 'መመሪያ እና እምነት',
       privacyTitle: 'የግላዊነት ማሳሰቢያ',

@@ -1,17 +1,27 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useQuestions, useAnswerQuestionMutation, usePublishQuestionMutation, useUnpublishQuestionMutation } from '../api/hooks';
-import { DataTable } from '../components/DataTable';
-import { StatusBadge } from '../components/StatusBadge';
-import { ConfirmModal } from '../components/ConfirmModal';
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  useQuestions,
+  useAnswerQuestionMutation,
+  usePublishQuestionMutation,
+  useUnpublishQuestionMutation,
+} from "../api/hooks";
+import { DataTable } from "../components/DataTable";
+import { StatusBadge } from "../components/StatusBadge";
+import { ConfirmModal } from "../components/ConfirmModal";
 
 export function QuestionsPage() {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState("");
   const [published, setPublished] = useState<boolean | undefined>(undefined);
 
-  const { data, isLoading, error } = useQuestions({ page, limit: 20, status: status || undefined, published });
+  const { data, isLoading, error } = useQuestions({
+    page,
+    limit: 20,
+    status: status || undefined,
+    published,
+  });
 
   const answerMutation = useAnswerQuestionMutation();
   const publishMutation = usePublishQuestionMutation();
@@ -19,7 +29,7 @@ export function QuestionsPage() {
 
   const [showAnswerModal, setShowAnswerModal] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState<any>(null);
-  const [answer, setAnswer] = useState('');
+  const [answer, setAnswer] = useState("");
   const [isGeneralInfo, setIsGeneralInfo] = useState(true);
   const [isPublished, setIsPublished] = useState(false);
 
@@ -31,10 +41,10 @@ export function QuestionsPage() {
         body: { answer, isGeneralInfoLabel: isGeneralInfo, isPublished },
       });
       setShowAnswerModal(false);
-      setAnswer('');
+      setAnswer("");
       setSelectedQuestion(null);
     } catch (err) {
-      alert(t('common.error'));
+      alert(t("common.error"));
     }
   };
 
@@ -42,7 +52,7 @@ export function QuestionsPage() {
     try {
       await publishMutation.mutateAsync(id);
     } catch (err) {
-      alert(t('common.error'));
+      alert(t("common.error"));
     }
   };
 
@@ -50,14 +60,14 @@ export function QuestionsPage() {
     try {
       await unpublishMutation.mutateAsync(id);
     } catch (err) {
-      alert(t('common.error'));
+      alert(t("common.error"));
     }
   };
 
   const columns = [
     {
-      key: 'text',
-      header: t('questions.text') || 'Question',
+      key: "text",
+      header: t("questions.text") || "Question",
       render: (item: any) => (
         <div>
           <p className="text-fg">{item.text}</p>
@@ -66,26 +76,26 @@ export function QuestionsPage() {
       ),
     },
     {
-      key: 'status',
-      header: t('questions.status') || 'Status',
+      key: "status",
+      header: t("questions.status") || "Status",
       render: (item: any) => <StatusBadge status={item.status} />,
     },
     {
-      key: 'isPublished',
-      header: t('questions.published') || 'Published',
-      render: (item: any) => (item.isPublished ? t('common.yes') : t('common.no')),
+      key: "isPublished",
+      header: t("questions.published") || "Published",
+      render: (item: any) => (item.isPublished ? t("common.yes") : t("common.no")),
     },
     {
-      key: 'answer',
-      header: t('questions.answer') || 'Answer',
-      render: (item: any) => item.answer || '-',
+      key: "answer",
+      header: t("questions.answer") || "Answer",
+      render: (item: any) => item.answer || "-",
     },
     {
-      key: 'actions',
-      header: t('common.actions') || 'Actions',
+      key: "actions",
+      header: t("common.actions") || "Actions",
       render: (item: any) => (
         <div className="flex gap-2">
-          {item.status === 'pending' && (
+          {item.status === "pending" && (
             <button
               onClick={() => {
                 setSelectedQuestion(item);
@@ -93,18 +103,18 @@ export function QuestionsPage() {
               }}
               className="hv-btn-ghost text-xs"
             >
-              {t('questions.answer')}
+              {t("questions.answer")}
             </button>
           )}
-          {item.status === 'answered' && (
+          {item.status === "answered" && (
             <>
               {item.isPublished ? (
                 <button onClick={() => handleUnpublish(item.id)} className="hv-btn-ghost text-xs">
-                  {t('questions.unpublish')}
+                  {t("questions.unpublish")}
                 </button>
               ) : (
                 <button onClick={() => handlePublish(item.id)} className="hv-btn-ghost text-xs">
-                  {t('questions.publish')}
+                  {t("questions.publish")}
                 </button>
               )}
             </>
@@ -116,24 +126,30 @@ export function QuestionsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-fg">{t('questions.title')}</h1>
+      <h1 className="text-2xl font-bold text-fg">{t("questions.title")}</h1>
 
       <div className="hv-card">
         <div className="flex flex-wrap gap-4">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="hv-input w-40">
-            <option value="">{t('common.all')}</option>
-            <option value="pending">{t('questions.pending')}</option>
-            <option value="answered">{t('questions.answered')}</option>
-            <option value="rejected">{t('questions.rejected')}</option>
-          </select>
           <select
-            value={published === undefined ? '' : published.toString()}
-            onChange={(e) => setPublished(e.target.value === '' ? undefined : e.target.value === 'true')}
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
             className="hv-input w-40"
           >
-            <option value="">{t('common.all')}</option>
-            <option value="true">{t('questions.published')}</option>
-            <option value="false">{t('questions.unpublished')}</option>
+            <option value="">{t("common.all")}</option>
+            <option value="pending">{t("questions.pending")}</option>
+            <option value="answered">{t("questions.answered")}</option>
+            <option value="rejected">{t("questions.rejected")}</option>
+          </select>
+          <select
+            value={published === undefined ? "" : published.toString()}
+            onChange={(e) =>
+              setPublished(e.target.value === "" ? undefined : e.target.value === "true")
+            }
+            className="hv-input w-40"
+          >
+            <option value="">{t("common.all")}</option>
+            <option value="true">{t("questions.published")}</option>
+            <option value="false">{t("questions.unpublished")}</option>
           </select>
         </div>
       </div>
@@ -156,14 +172,14 @@ export function QuestionsPage() {
 
       <ConfirmModal
         isOpen={showAnswerModal}
-        title={t('questions.answer')}
+        title={t("questions.answer")}
         message={
           <div className="space-y-4">
             <p className="text-fg-secondary">{selectedQuestion?.text}</p>
             <textarea
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
-              placeholder={t('questions.answer')}
+              placeholder={t("questions.answer")}
               className="hv-input"
               rows={5}
               required
@@ -175,7 +191,7 @@ export function QuestionsPage() {
                 onChange={(e) => setIsGeneralInfo(e.target.checked)}
                 className="rounded"
               />
-              {t('questions.isGeneralInfo')}
+              {t("questions.isGeneralInfo")}
             </label>
             <label className="flex items-center gap-2">
               <input
@@ -184,16 +200,16 @@ export function QuestionsPage() {
                 onChange={(e) => setIsPublished(e.target.checked)}
                 className="rounded"
               />
-              {t('questions.publish')}
+              {t("questions.publish")}
             </label>
           </div>
         }
-        confirmText={t('common.save')}
-        cancelText={t('common.cancel')}
+        confirmText={t("common.save")}
+        cancelText={t("common.cancel")}
         onConfirm={handleAnswer}
         onCancel={() => {
           setShowAnswerModal(false);
-          setAnswer('');
+          setAnswer("");
           setSelectedQuestion(null);
         }}
       />

@@ -1,5 +1,5 @@
 // Keep in sync with backend/src/models/AuditLog.ts
-import mongoose, { Schema, type Document, type Types } from 'mongoose';
+import mongoose, { Schema, type Document, type Types } from "mongoose";
 
 export interface IAuditLog extends Document {
   actorId: Types.ObjectId;
@@ -11,7 +11,7 @@ export interface IAuditLog extends Document {
 
 const auditLogSchema = new Schema<IAuditLog>(
   {
-    actorId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    actorId: { type: Schema.Types.ObjectId, ref: "User", required: true },
     action: { type: String, required: true, trim: true, maxlength: 120 },
     entity: { type: String, required: true, trim: true, maxlength: 80 },
     entityId: { type: String, required: true, trim: true, maxlength: 120 },
@@ -19,10 +19,10 @@ const auditLogSchema = new Schema<IAuditLog>(
   },
   {
     timestamps: false,
-  },
+  }
 );
 
 auditLogSchema.index({ entity: 1, entityId: 1, timestamp: -1 });
 auditLogSchema.index({ actorId: 1, timestamp: -1 });
 
-export const AuditLog = mongoose.model<IAuditLog>('AuditLog', auditLogSchema);
+export const AuditLog = mongoose.model<IAuditLog>("AuditLog", auditLogSchema);

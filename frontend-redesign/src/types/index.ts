@@ -1,11 +1,7 @@
 export type LanguageCode = 'en' | 'am' | 'om';
 
 export type SupportCategory =
-  | 'Counseling'
-  | 'Legal help'
-  | 'Healthcare'
-  | 'Safety support'
-  | 'Information only';
+  'Counseling' | 'Legal help' | 'Healthcare' | 'Safety support' | 'Information only';
 
 export type RequestStatus =
   | 'Submitted'
@@ -32,12 +28,15 @@ export interface Organization {
   demoStatusLabel: string;
   lastCheckedDate: string;
   summary: string;
-  isDemoData: true;
+  isDemoData?: boolean;
 }
 
 export interface SupportRequestRecord {
+  id?: string;
   referenceCode: string;
   uniqueUserId: string;
+  generatedUsername?: string;
+  generatedPassword?: string;
   userName: string;
   supportType: SupportCategory;
   selectedOrganizationId: string | null;
@@ -109,7 +108,7 @@ export interface StoryItem {
   publishedDate: string;
   excerpt: string;
   body: string;
-  isDemoData: true;
+  isDemoData: boolean;
 }
 
 export interface GuidanceMaterial {

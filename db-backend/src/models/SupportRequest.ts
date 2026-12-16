@@ -1,13 +1,13 @@
 // Keep in sync with backend/src/models/SupportRequest.ts
-import mongoose, { Schema, type Document, type Types } from 'mongoose';
+import mongoose, { Schema, type Document, type Types } from "mongoose";
 
 export const REQUEST_STATUSES = [
-  'submitted',
-  'referred',
-  'in_review',
-  'responded',
-  'closed',
-  'withdrawn',
+  "submitted",
+  "referred",
+  "in_review",
+  "responded",
+  "closed",
+  "withdrawn",
 ] as const;
 
 export type SupportRequestStatus = (typeof REQUEST_STATUSES)[number];
@@ -39,10 +39,10 @@ const requestUpdateSchema = new Schema<IRequestUpdate>(
   {
     status: { type: String, enum: REQUEST_STATUSES, required: true },
     note: { type: String, trim: true, maxlength: 1000 },
-    updatedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    updatedBy: { type: Schema.Types.ObjectId, ref: "User" },
     createdAt: { type: Date, default: Date.now },
   },
-  { _id: false },
+  { _id: false }
 );
 
 const supportRequestSchema = new Schema<ISupportRequest>(
@@ -54,24 +54,24 @@ const supportRequestSchema = new Schema<ISupportRequest>(
     contactDetails: { type: String, select: false },
     safeContactTime: { type: String, trim: true, maxlength: 120 },
     consentToShare: { type: Boolean, required: true, default: false },
-    organizationId: { type: Schema.Types.ObjectId, ref: 'Organization' },
-    assignedTo: { type: Schema.Types.ObjectId, ref: 'User' },
+    organizationId: { type: Schema.Types.ObjectId, ref: "Organization" },
+    assignedTo: { type: Schema.Types.ObjectId, ref: "User" },
     status: {
       type: String,
       enum: REQUEST_STATUSES,
-      default: 'submitted',
+      default: "submitted",
     },
     updates: { type: [requestUpdateSchema], default: [] },
   },
   {
     timestamps: true,
-  },
+  }
 );
 
 supportRequestSchema.index({ status: 1, organizationId: 1 });
 supportRequestSchema.index({ assignedTo: 1, status: 1 });
 
 export const SupportRequest = mongoose.model<ISupportRequest>(
-  'SupportRequest',
-  supportRequestSchema,
+  "SupportRequest",
+  supportRequestSchema
 );

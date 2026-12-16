@@ -1,10 +1,10 @@
-import { Router } from 'express';
-import { z } from 'zod';
-import { AuditLog } from '../models/index.js';
-import { authenticateAdmin } from '../middleware/auth.js';
-import { validate } from '../middleware/validate.js';
-import { asyncHandler } from '../utils/asyncHandler.js';
-import { sendSuccess } from '../utils/response.js';
+import { Router } from "express";
+import { z } from "zod";
+import { AuditLog } from "../models/index.js";
+import { authenticateAdmin } from "../middleware/auth.js";
+import { validate } from "../middleware/validate.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { sendSuccess } from "../utils/response.js";
 
 const router = Router();
 
@@ -21,16 +21,18 @@ const auditLogsQuerySchema = z.object({
 
 // GET /audit-logs
 router.get(
-  '/',
+  "/",
   authenticateAdmin,
   validate({ query: auditLogsQuerySchema }),
   asyncHandler(async (req, res) => {
-    const { page, limit, actor, action, entity, startDate, endDate } = req.query;
+    const { page, limit, actor, action, entity, startDate, endDate } = auditLogsQuerySchema.parse(
+      req.query
+    );
 
     const filter: Record<string, any> = {};
     if (actor) filter.actorId = actor;
-    if (action) filter.action = { $regex: action, $options: 'i' };
-    if (entity) filter.entity = { $regex: entity, $options: 'i' };
+    if (action) filter.action = { $regex: action, $options: "i" };
+    if (entity) filter.entity = { $regex: entity, $options: "i" };
     if (startDate || endDate) {
       filter.timestamp = {};
       if (startDate) filter.timestamp.$gte = new Date(startDate);
@@ -44,7 +46,7 @@ router.get(
         .sort({ timestamp: -1 })
         .skip(skip)
         .limit(limit)
-        .populate('actorId', 'name email role')
+        .populate("actorId", "name email role")
         .lean(),
       AuditLog.countDocuments(filter),
     ]);
@@ -65,7 +67,7 @@ router.get(
         totalPages: Math.ceil(total / limit),
       },
     });
-  }),
+  })
 );
 
 export default router;

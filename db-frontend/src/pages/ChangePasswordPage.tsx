@@ -1,26 +1,26 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { useAdminSession, useChangePasswordMutation } from '../api/hooks';
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAdminSession, useChangePasswordMutation } from "../api/hooks";
 
 export function ChangePasswordPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { data: user } = useAdminSession();
   const changePasswordMutation = useChangePasswordMutation();
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [error, setError] = useState('');
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     try {
       await changePasswordMutation.mutateAsync({ currentPassword, newPassword });
-      navigate('/');
+      navigate("/");
     } catch (err) {
-      setError(t('common.error'));
+      setError(t("common.error"));
     }
   };
 
@@ -32,8 +32,8 @@ export function ChangePasswordPage() {
     <div className="min-h-screen flex items-center justify-center bg-bg">
       <div className="hv-card max-w-md w-full mx-4">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold text-primary">{t('auth.changePasswordTitle')}</h1>
-          <p className="text-fg-secondary mt-1">{t('users.mustChangePassword')}</p>
+          <h1 className="text-2xl font-bold text-primary">{t("auth.changePasswordTitle")}</h1>
+          <p className="text-fg-secondary mt-1">{t("users.mustChangePassword")}</p>
         </div>
 
         {error && (
@@ -44,7 +44,7 @@ export function ChangePasswordPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="hv-label">{t('auth.currentPassword')}</label>
+            <label className="hv-label">{t("auth.currentPassword")}</label>
             <input
               type="password"
               value={currentPassword}
@@ -54,7 +54,7 @@ export function ChangePasswordPage() {
             />
           </div>
           <div>
-            <label className="hv-label">{t('auth.newPassword')}</label>
+            <label className="hv-label">{t("auth.newPassword")}</label>
             <input
               type="password"
               value={newPassword}
@@ -64,8 +64,12 @@ export function ChangePasswordPage() {
               minLength={8}
             />
           </div>
-          <button type="submit" className="hv-btn-primary w-full" disabled={changePasswordMutation.isPending}>
-            {changePasswordMutation.isPending ? t('common.loading') : t('auth.save')}
+          <button
+            type="submit"
+            className="hv-btn-primary w-full"
+            disabled={changePasswordMutation.isPending}
+          >
+            {changePasswordMutation.isPending ? t("common.loading") : t("auth.save")}
           </button>
         </form>
       </div>

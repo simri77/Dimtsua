@@ -1,7 +1,7 @@
 // Admin-specific authentication middleware
-import type { NextFunction, Request, Response } from 'express';
-import { verifyAdminAccessToken, type AdminRole } from '../utils/jwt.js';
-import { sendError } from '../utils/response.js';
+import type { NextFunction, Request, Response } from "express";
+import { verifyAdminAccessToken, type AdminRole } from "../utils/jwt.js";
+import { sendError } from "../utils/response.js";
 
 export interface AuthenticatedAdmin {
   id: string;
@@ -24,19 +24,19 @@ export function authenticateAdmin(req: Request, res: Response, next: NextFunctio
   const cookieToken = req.cookies?.hv_admin_access as string | undefined;
   const authHeader = req.headers.authorization;
   const bearerToken =
-    authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
+    authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : undefined;
 
   const token = cookieToken ?? bearerToken;
 
   if (!token) {
-    sendError(res, 401, 'UNAUTHORIZED', 'Authentication required');
+    sendError(res, 401, "UNAUTHORIZED", "Authentication required");
     return;
   }
 
   try {
     const decoded = verifyAdminAccessToken(token);
-    if (decoded.role !== 'admin') {
-      sendError(res, 403, 'FORBIDDEN', 'Admin access only');
+    if (decoded.role !== "admin") {
+      sendError(res, 403, "FORBIDDEN", "Admin access only");
       return;
     }
     req.admin = {
@@ -45,6 +45,6 @@ export function authenticateAdmin(req: Request, res: Response, next: NextFunctio
     };
     next();
   } catch {
-    sendError(res, 401, 'INVALID_TOKEN', 'Session is invalid or expired');
+    sendError(res, 401, "INVALID_TOKEN", "Session is invalid or expired");
   }
 }
