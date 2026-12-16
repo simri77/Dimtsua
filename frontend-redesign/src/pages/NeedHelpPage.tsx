@@ -212,10 +212,6 @@ export const NeedHelpPage: React.FC = () => {
     }
 
     setAudioNoteNotice('Microphone access unavailable. No audio recording has been created.');
-    setIsRecording(true);
-    recordTimerRef.current = window.setInterval(() => {
-      setRecordingSec((s) => s + 1);
-    }, 1000);
   };
 
   const stopRecording = () => {

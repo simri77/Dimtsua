@@ -46,13 +46,11 @@ export const userLogin = asyncHandler(async (req: Request, res: Response) => {
 
 export const refresh = asyncHandler(async (req: Request, res: Response) => {
   const token = req.cookies?.refreshToken as string | undefined;
-
   if (!token) {
     throw new AppError(401, 'MISSING_REFRESH_TOKEN', 'Refresh session not found');
   }
 
   const tokens = await refreshStaffSession(token);
-
   res.cookie('accessToken', tokens.accessToken, getAuthCookieOptions(ACCESS_COOKIE_MAX_AGE));
   res.cookie('refreshToken', tokens.refreshToken, getAuthCookieOptions(REFRESH_COOKIE_MAX_AGE));
 
@@ -69,7 +67,6 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) {
     throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
   }
-
   const profile = await getSessionProfile(req.user.id);
   sendSuccess(res, { user: profile });
 });

@@ -19,9 +19,9 @@ export interface IStory extends Document {
   purpose: StoryPurpose;
   language: 'am' | 'om' | 'en';
   status: StoryStatus;
-  authorId?: Types.ObjectId;
   moderationNote?: string;
   removalTokenHash: string;
+  authorId?: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -46,13 +46,9 @@ const storySchema = new Schema<IStory>(
       enum: STORY_STATUSES,
       default: 'pending',
     },
-    authorId: {
-      type: Schema.Types.ObjectId,
-      ref: 'User',
-      index: true,
-    },
     moderationNote: { type: String, trim: true, maxlength: 500 },
     removalTokenHash: { type: String, required: true, select: false },
+    authorId: { type: Schema.Types.ObjectId, ref: 'User', index: true },
   },
   {
     timestamps: true,

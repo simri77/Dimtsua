@@ -145,22 +145,21 @@ export const uploadMyRequestAudio = asyncHandler(async (req: Request, res: Respo
   await request.save();
   sendSuccess(res, { uploaded: true, fileName: req.file.filename }, 201);
 });
-
 export const getStaffRequestDetail = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) {
     throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
   }
-
   if (req.user.role === 'user') {
     throw new AppError(403, 'STAFF_ACCESS_REQUIRED', 'Staff account required');
   }
-
+  if (req.user.role !== 'admin' && req.user.role !== 'org_admin' && req.user.role !== 'volunteer') {
+    throw new AppError(403, 'STAFF_ACCESS_REQUIRED', 'Staff account required');
+  }
   const detail = await getConfidentialRequestForStaff(req.params.id ?? '', {
     id: req.user.id,
     role: req.user.role,
     organizationId: req.user.organizationId,
   });
-
   sendSuccess(res, { request: detail });
 });
 

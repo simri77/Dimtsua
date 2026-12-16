@@ -1,6 +1,6 @@
-import { randomBytes } from 'node:crypto';
-import bcrypt from 'bcrypt';
 import { Types } from 'mongoose';
+import bcrypt from 'bcrypt';
+import { randomBytes } from 'node:crypto';
 import { AppError } from '../middleware/errorHandler.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { Organization } from '../models/Organization.js';
@@ -46,36 +46,32 @@ export async function createSupportRequest(input: CreateSupportRequestInput) {
     if (!Types.ObjectId.isValid(input.organizationId)) {
       throw new AppError(400, 'INVALID_ORG_ID', 'Invalid organization identifier');
     }
-
     const org = await Organization.findOne({
       _id: input.organizationId,
       status: 'verified',
     }).lean();
-
     if (!org) {
       throw new AppError(404, 'ORG_NOT_FOUND', 'Verified organization not found');
     }
-
     targetOrgId = new Types.ObjectId(input.organizationId);
   }
 
   const plainReferenceCode = generateReferenceCode();
   const referenceCodeHash = hashSensitiveToken(plainReferenceCode, true);
 
+  const initialStatus: SupportRequestStatus = targetOrgId ? 'referred' : 'submitted';
+  const encryptedContact = input.contactDetails
+    ? encryptContactDetails(input.contactDetails)
+    : undefined;
+
   const username = `hv${randomBytes(8).toString('hex')}`;
   const password = randomBytes(18).toString('base64url');
   const passwordHash = await bcrypt.hash(password, 12);
-
   const user = await User.create({
     username,
     passwordHash,
     role: 'user',
   });
-
-  const initialStatus: SupportRequestStatus = targetOrgId ? 'referred' : 'submitted';
-  const encryptedContact = input.contactDetails
-    ? encryptContactDetails(input.contactDetails)
-    : undefined;
 
   try {
     const created = await SupportRequest.create({
@@ -92,7 +88,9 @@ export async function createSupportRequest(input: CreateSupportRequestInput) {
       updates: [
         {
           status: initialStatus,
-          note: targetOrgId ? 'Request submitted and referred with consent' : 'Request submitted',
+          note: targetOrgId
+            ? 'Request submitted and referred with consent'
+            : 'Request submitted anonymously',
         },
       ],
     });
@@ -102,10 +100,7 @@ export async function createSupportRequest(input: CreateSupportRequestInput) {
       referenceCode: plainReferenceCode,
       status: created.status,
       createdAt: created.createdAt,
-      credentials: {
-        username,
-        password,
-      },
+      credentials: { username, password },
     };
   } catch (error) {
     await User.deleteOne({ _id: user._id });

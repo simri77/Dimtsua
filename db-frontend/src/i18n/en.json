@@ -1,0 +1,150 @@
+{
+  "brand": {
+    "title": "Her Voice Admin",
+    "subtitle": "Admin Panel"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "organizations": "Organizations",
+    "stories": "Stories",
+    "questions": "Questions",
+    "materials": "Materials",
+    "safetyReports": "Safety Reports",
+    "users": "Staff",
+    "auditLogs": "Audit Logs",
+    "metrics": "Metrics",
+    "logout": "Logout"
+  },
+  "auth": {
+    "loginTitle": "Admin Login",
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign In",
+    "invalidCredentials": "Invalid email or password",
+    "changePasswordTitle": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "save": "Save"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "pendingOrgs": "Pending Organizations",
+    "pendingStories": "Pending Stories",
+    "unansweredQuestions": "Unanswered Questions",
+    "openSafetyReports": "Open Safety Reports",
+    "overdueRechecks": "Overdue Re-checks",
+    "verifiedOrgs": "Verified Organizations",
+    "requestCounts": "Request Counts",
+    "avgResponseTime": "Avg Response Time (hours)",
+    "quickLinks": "Quick Links"
+  },
+  "organizations": {
+    "title": "Organizations",
+    "pending": "Pending",
+    "verified": "Verified",
+    "rejected": "Rejected",
+    "suspended": "Suspended",
+    "overdue": "Overdue",
+    "search": "Search...",
+    "approve": "Approve",
+    "reject": "Reject",
+    "suspend": "Suspend",
+    "unsuspend": "Unsuspend",
+    "recheck": "Mark Re-checked",
+    "reason": "Reason",
+    "note": "Note",
+    "orgAdminEmail": "Org Admin Email",
+    "orgAdminName": "Org Admin Name"
+  },
+  "stories": {
+    "title": "Stories",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "removed": "Removed",
+    "approve": "Approve",
+    "reject": "Reject",
+    "remove": "Remove",
+    "redact": "Redact",
+    "moderationNote": "Moderation Note",
+    "removalRequests": "Removal Requests",
+    "checklist": "Moderation Checklist",
+    "noIdentifying": "No identifying details",
+    "consentConfirmed": "Consent confirmed",
+    "safeToPublish": "Safe to publish"
+  },
+  "questions": {
+    "title": "Questions",
+    "pending": "Pending",
+    "answered": "Answered",
+    "rejected": "Rejected",
+    "answer": "Answer",
+    "publish": "Publish",
+    "unpublish": "Unpublish",
+    "generalInfo": "General Info",
+    "isGeneralInfo": "This is general information"
+  },
+  "materials": {
+    "title": "Materials",
+    "draft": "Draft",
+    "published": "Published",
+    "create": "Create Material",
+    "edit": "Edit",
+    "delete": "Delete",
+    "title": "Title",
+    "body": "Content",
+    "category": "Category",
+    "language": "Language"
+  },
+  "safetyReports": {
+    "title": "Safety Reports",
+    "open": "Open",
+    "inReview": "In Review",
+    "resolved": "Resolved",
+    "dismissed": "Dismissed",
+    "resolve": "Resolve",
+    "adminNote": "Admin Note"
+  },
+  "users": {
+    "title": "Staff",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "resetPassword": "Reset Password",
+    "tempPassword": "Temporary Password",
+    "mustChangePassword": "Must change password"
+  },
+  "auditLogs": {
+    "title": "Audit Logs",
+    "actor": "Actor",
+    "action": "Action",
+    "entity": "Entity",
+    "timestamp": "Timestamp"
+  },
+  "metrics": {
+    "title": "Metrics",
+    "verifiedOrgs": "Verified Organizations",
+    "requestsReceived": "Requests Received",
+    "referredWithConsent": "Referred with Consent",
+    "avgResponseTime": "Avg Response Time",
+    "recheckRate": "Re-check Rate"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred. Please try again.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "view": "View",
+    "back": "Back",
+    "next": "Next",
+    "search": "Search",
+    "filter": "Filter",
+    "all": "All",
+    "yes": "Yes",
+    "no": "No",
+    "page": "Page",
+    "of": "of"
+  }
+}

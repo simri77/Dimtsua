@@ -17,19 +17,8 @@ export interface IUser extends Document {
 const userSchema = new Schema<IUser>(
   {
     name: { type: String, trim: true, maxlength: 120 },
-    email: {
-      type: String,
-      lowercase: true,
-      trim: true,
-      sparse: true,
-    },
-    username: {
-      type: String,
-      lowercase: true,
-      trim: true,
-      unique: true,
-      sparse: true,
-    },
+    email: { type: String, lowercase: true, trim: true, sparse: true, unique: true },
+    username: { type: String, lowercase: true, trim: true, sparse: true, unique: true },
     passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
@@ -39,10 +28,13 @@ const userSchema = new Schema<IUser>(
     organizationId: {
       type: Schema.Types.ObjectId,
       ref: 'Organization',
+      required: false,
     },
     isActive: { type: Boolean, default: true },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
 userSchema.index({ role: 1, organizationId: 1 });

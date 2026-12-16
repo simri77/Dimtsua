@@ -2,7 +2,7 @@
 
 A multilingual, privacy-first platform where girls in rural Ethiopia can find verified support organizations, submit anonymous consent-based support requests, read and share moderated stories, and ask anonymous questions.
 
-> **Setup Scaffold:** This repository contains the public frontend (`frontend-redesign/`) and API backend (`backend/`), security/privacy baseline, database schemas, i18n, and seed/test foundation.
+The public application lives in `frontend-redesign/` and uses the API in `backend/`. A separate staff administration app is provided in `db-frontend/` with its API in `db-backend/`.
 
 ---
 
@@ -17,13 +17,13 @@ A multilingual, privacy-first platform where girls in rural Ethiopia can find ve
 
 ## Installation
 
-From the repository root (`Dimsua/`) to install dependencies for both apps:
+From the repository root to install dependencies for the public and admin applications:
 
 ```bash
 npm run install:all
 ```
 
-Or install directly inside `backend/` and `frontend-redesign/` (each app is self-contained).
+You can also install each app independently in its own directory.
 
 > **Windows PowerShell note:** If `npm` fails with an execution policy error on `npm.ps1`, use `npm.cmd` (or run from Command Prompt / Git Bash).
 
@@ -31,10 +31,13 @@ Or install directly inside `backend/` and `frontend-redesign/` (each app is self
 
 ## Environment Setup
 
-Copy the backend example environment file and fill in your secrets/URIs:
+Copy the relevant examples and set private values locally:
 
 ```bash
 cp backend/.env.example backend/.env
+cp frontend-redesign/.env.example frontend-redesign/.env
+cp db-backend/.env.example db-backend/.env
+cp db-frontend/.env.example db-frontend/.env
 ```
 
 Key `backend/.env` variables:
@@ -44,6 +47,9 @@ Key `backend/.env` variables:
 - `JWT_ACCESS_SECRET` / `JWT_REFRESH_SECRET`: Strong random secrets (16+ characters)
 - `CONTACT_ENCRYPTION_KEY`: 64-hex-character (32-byte) AES-256-GCM key for optional encrypted contact details
 - `TOKEN_HASH_PEPPER`: Random secret pepper for reference code & removal token HMAC-SHA256 hashing
+- `SEED_ADMIN_*` / `SEED_ORG_ADMIN_*`: Unique credentials required only by `npm run seed`; no default passwords are used.
+
+The public frontend uses `VITE_API_BASE_URL` for a deployed API origin. For local development, set `VITE_API_PROXY_TARGET` to the backend origin; the default example targets the local backend.
 
 ---
 
@@ -68,10 +74,12 @@ npm run seed
 
 Seeds:
 
-- 1 platform admin (`admin@hervoice.local` / `AdminPass123!`)
+- 1 platform admin using `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`
 - 2 verified sample organizations (Bahir Dar & Adama)
-- 1 organization admin (`orgadmin@tanacenter.example.org` / `OrgAdminPass123!`)
+- 1 organization admin using `SEED_ORG_ADMIN_EMAIL` and `SEED_ORG_ADMIN_PASSWORD`
 - 3 answered sample questions (`am`, `om`, `en`)
+
+Seed credentials are required in `backend/.env`; there are no default passwords. Existing accounts are not reset when the seed command is rerun.
 
 ### 3. Run Frontend & Backend Together
 
@@ -115,54 +123,52 @@ Or open `http://localhost:5173` in a browser.
 
 ---
 
-## Deploying on Vercel
-
-The root `vercel.json` configures `backend/` as the Express API and
-`frontend-redesign/` as the Vite frontend. Requests to `/api` and `/api/*` go
-to the backend; all other paths go to the frontend. The frontend uses the
-same-origin `/api` path.
-
-Configure `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`,
-`CONTACT_ENCRYPTION_KEY`, and `TOKEN_HASH_PEPPER` for the backend in Vercel.
-Use production values, not development defaults. Set `CORS_ORIGINS` to the
-deployed frontend origin(s). Run `vercel dev` to develop both services locally.
-
 ## Run Backend and Frontend Separately
 
-Start MongoDB first, or configure a MongoDB Atlas URI in `backend/.env`.
-Install dependencies in each application directory, then run `npm run dev` in
-separate terminals. The backend runs at `http://localhost:5000`; the frontend
-runs at `http://localhost:5173`.
+Start MongoDB first (`docker compose up -d`) or configure a reachable `MONGODB_URI` in `backend/.env`. After installing dependencies and creating the relevant `.env` files, run these from the repository root in separate terminals:
 
-For the backend, copy `backend/.env.example` to `backend/.env`, set the database,
-JWT, encryption, token-pepper, and CORS values, then run `npm run seed` if
-sample data is needed. The API health check is
-`http://localhost:5000/api/health`.
+```bash
+npm run dev:backend
+npm run dev:frontend
+```
+
+The public API runs at `http://localhost:5000`; the public frontend runs at `http://localhost:5173`. The frontend's Vite proxy forwards `/api` requests to `VITE_API_PROXY_TARGET`.
+
+The staff administration application is separate. Configure `db-backend/.env` and `db-frontend/.env`, then run:
+
+```bash
+npm run dev:admin
+```
+
+---
 
 ## Troubleshooting
 
-| Issue                        | Fix                                                           |
-| ---------------------------- | ------------------------------------------------------------- |
-| `'tsx' is not recognized`    | Install dependencies in `backend/`, then retry.               |
-| `EADDRINUSE`                 | Change the affected service's port or stop the other process. |
-| MongoDB connection refused   | Start MongoDB or verify `MONGODB_URI` in `backend/.env`.      |
-| PowerShell `npm.ps1` blocked | Use `npm.cmd` or run commands in Command Prompt / Git Bash.   |
+| Issue                              | Fix                                                                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `'tsx' is not recognized`          | Run `npm install` inside `backend/`, then retry.                                                                      |
+| `EADDRINUSE`                       | Port is already in use; close the other process or change `PORT` in `backend/.env`.                                   |
+| MongoDB connection refused         | MongoDB is not running or `MONGODB_URI` is incorrect. Start Docker (`docker compose up -d`) or verify your Atlas URI. |
+| Frontend API requests fail locally | Confirm the public backend is running and `VITE_API_PROXY_TARGET` points to it.                                       |
+| PowerShell `npm.ps1` blocked       | Use `npm.cmd` instead of `npm`, or run commands in Command Prompt / Git Bash.                                         |
 
 ---
 
 ## Useful Root Scripts
 
-| Command                | Purpose                                                          |
-| ---------------------- | ---------------------------------------------------------------- |
-| `npm run install:all`  | Installs dependencies inside `backend/` and `frontend-redesign/` |
-| `npm run dev`          | Runs the backend and frontend concurrently                       |
-| `npm run dev:backend`  | Runs only the backend dev server                                 |
-| `npm run dev:frontend` | Runs only the frontend dev server                                |
-| `npm run build`        | Builds the backend and frontend                                  |
-| `npm run lint`         | Runs the backend and frontend checks                             |
-| `npm run format:check` | Checks Prettier formatting                                       |
-| `npm test`             | Runs the backend tests                                           |
-| `npm run seed`         | Seeds sample backend data                                        |
+| Command                | Purpose                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `npm run install:all`  | Installs dependencies for all four applications                              |
+| `npm run dev`          | Runs the public `backend/` and `frontend-redesign/`                          |
+| `npm run dev:admin`    | Runs the admin `db-backend/` and `db-frontend/`                              |
+| `npm run dev:backend`  | Runs only the backend dev server                                             |
+| `npm run dev:frontend` | Runs only the frontend dev server                                            |
+| `npm run build`        | Builds the public backend and frontend                                       |
+| `npm run build:admin`  | Builds the admin backend and frontend                                        |
+| `npm run lint`         | Runs backend lint and public frontend type-check                             |
+| `npm run format:check` | Checks Prettier formatting                                                   |
+| `npm test`             | Runs backend tests                                                           |
+| `npm run seed`         | Seeds initial admin, verified organizations, org_admin, and sample questions |
 
 ---
 
@@ -170,30 +176,13 @@ sample data is needed. The API health check is
 
 ```text
 Dimsua/
-├── frontend-redesign/       # React + Vite + TypeScript public user frontend
-│   └── src/
-│       ├── components/      # Shared page and accessibility components
-│       ├── context/         # Frontend application state
-│       ├── data/            # Current demonstration data
-│       ├── i18n/            # English, Amharic, and Afaan Oromoo translations
-│       └── pages/           # Public support and information pages
-├── backend/                 # Node.js + Express + Mongoose + TypeScript
-│   └── src/
-│       ├── __tests__/       # Vitest tests (reference code hashing + consent rules)
-│       ├── config/          # Zod-validated env, MongoDB connector, redacted Pino logger
-│       ├── controllers/     # Request handlers + Zod request schemas
-│       ├── middleware/      # JWT auth, role/org guards, rate limits, sanitize, error handler
-│       ├── models/          # User, Organization, SupportRequest, Story, Question, AuditLog
-│       ├── routes/          # Express route definitions (/api/*)
-│       ├── seed/            # Idempotent database seed script
-│       ├── services/        # Business logic & consent/privacy enforcement
-│       ├── utils/           # Crypto (HMAC, AES-256-GCM), JWT cookies, API response helpers
-│       ├── app.ts           # Express app composition
-│       └── server.ts        # Server bootstrap
+├── frontend-redesign/       # Public React + Vite + TypeScript application
+├── backend/                 # Public Node.js + Express + Mongoose + TypeScript API
+├── db-frontend/             # Staff administration React application
+├── db-backend/              # Staff administration API
 ├── .husky/                  # Pre-commit hook running lint-staged
 ├── docker-compose.yml       # Local MongoDB + Mongo Express
-├── eslint.config.js         # Flat ESLint config for backend & frontend
-└── package.json             # Root scripts for the two applications
+└── package.json             # Root scripts for the four applications
 ```
 
 ---

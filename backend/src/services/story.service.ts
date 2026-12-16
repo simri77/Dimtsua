@@ -8,7 +8,7 @@ export async function createStory(input: {
   content: string;
   purpose: StoryPurpose;
   language: 'am' | 'om' | 'en';
-  userId: string;
+  userId?: string;
 }) {
   const removalToken = generateRemovalToken();
   const removalTokenHash = hashSensitiveToken(removalToken);
@@ -17,9 +17,9 @@ export async function createStory(input: {
     content: input.content,
     purpose: input.purpose,
     language: input.language,
-    authorId: new Types.ObjectId(input.userId),
     status: 'pending',
     removalTokenHash,
+    authorId: input.userId ? new Types.ObjectId(input.userId) : undefined,
   });
 
   return {

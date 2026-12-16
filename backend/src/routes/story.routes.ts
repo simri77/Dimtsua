@@ -12,9 +12,7 @@ router.get(
   validate({ query: storyController.listStoriesQuerySchema }),
   storyController.getPublicStories,
 );
-
 router.get('/my', authenticateUser, storyController.getMyStories);
-
 router.post(
   '/',
   authenticateUser,
@@ -22,7 +20,6 @@ router.post(
   validate({ body: storyController.createStorySchema }),
   storyController.submitStory,
 );
-
 router.post(
   '/:id/remove',
   publicSubmitLimiter,

@@ -57,7 +57,7 @@ export const StoriesPage: React.FC = () => {
           publishedDate: story.createdAt,
           excerpt: story.content.slice(0, 150),
           body: story.content,
-          isDemoData: true as const,
+          isDemoData: false as const,
         }));
         setStories(mapped);
         setExpandedId(mapped[0]?.id ?? null);
@@ -79,7 +79,7 @@ export const StoriesPage: React.FC = () => {
   return (
     <PageTransition>
       <PageHeader
-        eyebrow="Reviewed Reflections · Demonstration Stories"
+        eyebrow="Reviewed Reflections"
         title="Community Stories"
         description="Reviewed stories and reflections shared anonymously to encourage understanding, courage, and solidarity."
         action={

@@ -72,7 +72,6 @@ export async function getStaffProfile(userId: string) {
     organization: user.organizationId ?? null,
   };
 }
-
 export async function getSessionProfile(userId: string) {
   const user = await User.findById(userId).populate('organizationId', 'name status').lean();
   if (!user || !user.isActive) {

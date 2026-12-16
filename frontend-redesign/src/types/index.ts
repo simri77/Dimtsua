@@ -108,7 +108,7 @@ export interface StoryItem {
   publishedDate: string;
   excerpt: string;
   body: string;
-  isDemoData: true;
+  isDemoData: boolean;
 }
 
 export interface GuidanceMaterial {

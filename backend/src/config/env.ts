@@ -57,6 +57,10 @@ const envSchema = z.object({
         .min(16, 'Must be at least 16 characters'),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
+  SEED_ADMIN_EMAIL: z.string().trim().email().optional(),
+  SEED_ADMIN_PASSWORD: z.string().min(12).optional(),
+  SEED_ORG_ADMIN_EMAIL: z.string().trim().email().optional(),
+  SEED_ORG_ADMIN_PASSWORD: z.string().min(12).optional(),
   CONTACT_ENCRYPTION_KEY: isTestEnv
     ? z
         .string()

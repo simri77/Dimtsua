@@ -29,7 +29,7 @@ export interface ISupportRequest extends Document {
   supportType: string;
   message: string;
   audioUrl?: string;
-  contactDetails?: string;
+  contactDetails?: string; // AES-256-GCM encrypted string when provided
   safeContactTime?: string;
   consentToShare: boolean;
   organizationId?: Types.ObjectId;
@@ -61,11 +61,7 @@ const requestNoteSchema = new Schema<IRequestNote>(
 
 const supportRequestSchema = new Schema<ISupportRequest>(
   {
-    userId: {
-      type: Schema.Types.ObjectId,
-      ref: 'User',
-      index: true,
-    },
+    userId: { type: Schema.Types.ObjectId, ref: 'User', index: true },
     referenceCodeHash: { type: String, required: true, unique: true },
     supportType: { type: String, required: true, trim: true, maxlength: 80 },
     message: { type: String, required: true, trim: true, maxlength: 4000 },
@@ -83,7 +79,9 @@ const supportRequestSchema = new Schema<ISupportRequest>(
     updates: { type: [requestUpdateSchema], default: [] },
     notes: { type: [requestNoteSchema], default: [] },
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+  },
 );
 
 supportRequestSchema.index({ status: 1, organizationId: 1 });
