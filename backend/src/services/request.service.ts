@@ -166,6 +166,76 @@ export async function withdrawSupportRequestByCode(plainCode: string) {
   return { status: request.status, updatedAt: request.updatedAt };
 }
 
+export async function getOwnedSupportRequest(requestId: string, userId: string) {
+  if (!Types.ObjectId.isValid(requestId)) {
+    throw new AppError(400, 'INVALID_ID', 'Invalid support request identifier');
+  }
+
+  const request = await SupportRequest.findOne({ _id: requestId, userId })
+    .select(
+      'supportType message audioUrl safeContactTime status consentToShare organizationId updates notes createdAt updatedAt',
+    )
+    .populate('organizationId', 'name location.city')
+    .lean();
+
+  if (!request) {
+    throw new AppError(404, 'REQUEST_NOT_FOUND', 'Support request not found');
+  }
+
+  return request;
+}
+
+export async function addOwnedSupportRequestNote(requestId: string, userId: string, text: string) {
+  if (!Types.ObjectId.isValid(requestId)) {
+    throw new AppError(400, 'INVALID_ID', 'Invalid support request identifier');
+  }
+
+  const request = await SupportRequest.findOne({ _id: requestId, userId });
+  if (!request) {
+    throw new AppError(404, 'REQUEST_NOT_FOUND', 'Support request not found');
+  }
+
+  if (request.status === 'withdrawn' || request.status === 'closed') {
+    throw new AppError(409, 'INVALID_STATE', 'Cannot update a withdrawn or closed request');
+  }
+
+  request.notes.push({ text, createdAt: new Date() });
+  await request.save();
+  return request.notes.at(-1);
+}
+
+export async function withdrawOwnedSupportRequest(requestId: string, userId: string) {
+  if (!Types.ObjectId.isValid(requestId)) {
+    throw new AppError(400, 'INVALID_ID', 'Invalid support request identifier');
+  }
+
+  const request = await SupportRequest.findOne({ _id: requestId, userId });
+  if (!request) {
+    throw new AppError(404, 'REQUEST_NOT_FOUND', 'Support request not found');
+  }
+
+  if (request.status === 'withdrawn') {
+    return { status: request.status, updatedAt: request.updatedAt };
+  }
+
+  if (request.status === 'closed') {
+    throw new AppError(409, 'INVALID_STATE', 'Cannot withdraw a closed request');
+  }
+
+  request.status = 'withdrawn';
+  request.contactDetails = undefined;
+  request.safeContactTime = undefined;
+  request.organizationId = undefined;
+  request.assignedTo = undefined;
+  request.updates.push({
+    status: 'withdrawn',
+    note: 'Withdrawn by requester',
+    createdAt: new Date(),
+  });
+  await request.save();
+  return { status: request.status, updatedAt: request.updatedAt };
+}
+
 export async function referSupportRequest(
   requestId: string,
   organizationId: string,

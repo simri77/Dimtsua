@@ -3,10 +3,13 @@ import { z } from 'zod';
 import { AppError } from '../middleware/errorHandler.js';
 import { SupportRequest } from '../models/SupportRequest.js';
 import {
+  addOwnedSupportRequestNote,
   createSupportRequest,
   getConfidentialRequestForStaff,
+  getOwnedSupportRequest,
   getSupportRequestStatusByCode,
   referSupportRequest,
+  withdrawOwnedSupportRequest,
   withdrawSupportRequestByCode,
 } from '../services/request.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -28,6 +31,14 @@ export const codeParamSchema = z.object({
 
 export const referRequestSchema = z.object({
   organizationId: z.string().trim().min(1),
+});
+
+export const addRequestNoteSchema = z.object({
+  text: z.string().trim().min(1).max(1000),
+});
+
+export const requestIdParamSchema = z.object({
+  id: z.string().trim().min(1),
 });
 
 export const submitPublicRequest = asyncHandler(async (req: Request, res: Response) => {
@@ -80,13 +91,59 @@ export const getMyRequests = asyncHandler(async (req: Request, res: Response) =>
 
   const requests = await SupportRequest.find({ userId: req.user.id })
     .select(
-      'supportType message audioUrl safeContactTime status consentToShare organizationId updates createdAt updatedAt',
+      'supportType message audioUrl safeContactTime status consentToShare organizationId updates notes createdAt updatedAt',
     )
     .populate('organizationId', 'name location.city')
     .sort({ createdAt: -1 })
     .lean();
 
   sendSuccess(res, { requests });
+});
+
+export const getMyRequestDetail = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, 'UNAUTHORIZED', 'User authentication required');
+  }
+
+  const request = await getOwnedSupportRequest(req.params.id ?? '', req.user.id);
+  sendSuccess(res, { request });
+});
+
+export const addMyRequestNote = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, 'UNAUTHORIZED', 'User authentication required');
+  }
+
+  const { text } = req.body as z.infer<typeof addRequestNoteSchema>;
+  const note = await addOwnedSupportRequestNote(req.params.id ?? '', req.user.id, text);
+  sendSuccess(res, { note }, 201);
+});
+
+export const withdrawMyRequest = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, 'UNAUTHORIZED', 'User authentication required');
+  }
+
+  const result = await withdrawOwnedSupportRequest(req.params.id ?? '', req.user.id);
+  sendSuccess(res, result);
+});
+
+export const uploadMyRequestAudio = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw new AppError(401, 'UNAUTHORIZED', 'User authentication required');
+  }
+  if (!req.file) {
+    throw new AppError(400, 'AUDIO_REQUIRED', 'An audio file is required');
+  }
+
+  const request = await SupportRequest.findOne({ _id: req.params.id, userId: req.user.id });
+  if (!request) {
+    throw new AppError(404, 'REQUEST_NOT_FOUND', 'Support request not found');
+  }
+
+  request.audioUrl = `/private/uploads/audio/${req.file.filename}`;
+  await request.save();
+  sendSuccess(res, { uploaded: true, fileName: req.file.filename }, 201);
 });
 
 export const getStaffRequestDetail = asyncHandler(async (req: Request, res: Response) => {

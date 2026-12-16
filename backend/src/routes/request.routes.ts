@@ -4,6 +4,7 @@ import { authenticateStaff, authenticateUser } from '../middleware/auth.js';
 import { publicSubmitLimiter } from '../middleware/rateLimit.js';
 import { requireRoles } from '../middleware/roleGuard.js';
 import { validate } from '../middleware/validate.js';
+import { audioUpload } from '../middleware/upload.js';
 
 const router = Router();
 
@@ -28,6 +29,35 @@ router.post(
 
 // Logged-in user endpoints
 router.get('/my', authenticateUser, requestController.getMyRequests);
+router.get(
+  '/my/:id',
+  authenticateUser,
+  validate({ params: requestController.requestIdParamSchema }),
+  requestController.getMyRequestDetail,
+);
+router.post(
+  '/my/:id/notes',
+  authenticateUser,
+  publicSubmitLimiter,
+  validate({
+    params: requestController.requestIdParamSchema,
+    body: requestController.addRequestNoteSchema,
+  }),
+  requestController.addMyRequestNote,
+);
+router.patch(
+  '/my/:id/withdraw',
+  authenticateUser,
+  validate({ params: requestController.requestIdParamSchema }),
+  requestController.withdrawMyRequest,
+);
+
+router.post(
+  '/my/:id/audio',
+  authenticateUser,
+  audioUpload.single('audio'),
+  requestController.uploadMyRequestAudio,
+);
 
 // Staff-only scoped endpoints
 router.get(
