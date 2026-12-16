@@ -52,6 +52,10 @@ export function authenticateStaff(req: Request, res: Response, next: NextFunctio
   });
 }
 
+export function authenticateSession(req: Request, res: Response, next: NextFunction): void {
+  authenticate(req, res, next);
+}
+
 export function authenticateUser(req: Request, res: Response, next: NextFunction): void {
   authenticate(req, res, () => {
     if (req.user?.role !== 'user') {

@@ -73,6 +73,29 @@ export async function getStaffProfile(userId: string) {
   };
 }
 
+export async function getSessionProfile(userId: string) {
+  const user = await User.findById(userId).populate('organizationId', 'name status').lean();
+  if (!user || !user.isActive) {
+    throw new AppError(404, 'USER_NOT_FOUND', 'User session not found');
+  }
+
+  if (user.role === 'user') {
+    return {
+      id: user._id.toString(),
+      username: user.username,
+      role: 'user',
+    };
+  }
+
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    organization: user.organizationId ?? null,
+  };
+}
+
 export async function loginUser(username: string, password: string) {
   const user = await User.findOne({
     username: username.toLowerCase().trim(),

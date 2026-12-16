@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { AppError } from '../middleware/errorHandler.js';
 import {
-  getStaffProfile,
+  getSessionProfile,
   loginStaff,
   loginUser,
   refreshStaffSession,
@@ -70,6 +70,6 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
     throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
   }
 
-  const profile = await getStaffProfile(req.user.id);
+  const profile = await getSessionProfile(req.user.id);
   sendSuccess(res, { user: profile });
 });

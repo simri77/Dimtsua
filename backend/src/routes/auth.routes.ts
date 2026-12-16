@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as authController from '../controllers/auth.controller.js';
-import { authenticateStaff } from '../middleware/auth.js';
+import { authenticateSession, authenticateUser } from '../middleware/auth.js';
 import { authLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 
@@ -22,6 +22,7 @@ router.post(
 
 router.post('/refresh', authLimiter, authController.refresh);
 router.post('/logout', authController.logout);
-router.get('/me', authenticateStaff, authController.me);
+router.get('/me', authenticateSession, authController.me);
+router.get('/user/me', authenticateUser, authController.me);
 
 export default router;
