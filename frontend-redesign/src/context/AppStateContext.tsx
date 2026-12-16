@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { TRANSLATIONS, TranslationDictionary } from '../i18n/translations';
-import { INITIAL_DEMO_QUESTIONS, INITIAL_DEMO_REQUESTS } from '../data/trackingDemo';
 import {
   LanguageCode,
   QuestionRecord,
@@ -8,8 +7,9 @@ import {
   RequestStatus,
   StoryItem,
   SupportRequestRecord,
+  SupportCategory,
 } from '../types';
-import { DEMO_STORIES } from '../data/stories';
+import { ApiError, apiRequest } from '../api/client';
 
 const SESSION_STORAGE_KEY = 'her_voice_session_state_v1';
 const THEME_STORAGE_KEY = 'her_voice_theme_v1';
@@ -17,7 +17,9 @@ const THEME_STORAGE_KEY = 'her_voice_theme_v1';
 export type ThemeMode = 'light' | 'dark';
 
 export interface AuthUser {
+  id: string;
   username: string;
+  role: 'user';
 }
 
 interface PersistedSessionState {
@@ -52,8 +54,8 @@ interface AppStateContextValue {
   t: TranslationDictionary;
   currentUser: AuthUser | null;
   isAuthenticated: boolean;
+  authLoading: boolean;
   login: (username: string, password: string) => Promise<AuthResult>;
-  register: (username: string, password: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
   requests: SupportRequestRecord[];
   createSupportRequest: (
@@ -67,8 +69,8 @@ interface AppStateContextValue {
       | 'timeline'
       | 'responses'
       | 'additionalNotes'
-    >,
-  ) => SupportRequestRecord;
+    > & { audioBlob?: Blob },
+  ) => Promise<SupportRequestRecord>;
   lookupSupportRequestRemote: (
     referenceCode: string,
     uniqueUserId: string,
@@ -95,7 +97,7 @@ interface AppStateContextValue {
     purpose: Exclude<StoryItem['purpose'], never>,
     regionLabel: string,
     body: string,
-  ) => void;
+  ) => Promise<void>;
 }
 
 const AppStateContext = createContext<AppStateContextValue | null>(null);
@@ -119,9 +121,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           language: parsed.language || 'en',
           languageConfirmed: Boolean(parsed.languageConfirmed),
           lowBandwidthMode: Boolean(parsed.lowBandwidthMode),
-          requests: parsed.requests || INITIAL_DEMO_REQUESTS,
-          questions: parsed.questions || INITIAL_DEMO_QUESTIONS,
-          stories: parsed.stories || DEMO_STORIES,
+          requests: parsed.requests || [],
+          questions: parsed.questions || [],
+          stories: parsed.stories || [],
         };
       }
     } catch {
@@ -131,15 +133,45 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       language: 'en',
       languageConfirmed: false,
       lowBandwidthMode: false,
-      requests: INITIAL_DEMO_REQUESTS,
-      questions: INITIAL_DEMO_QUESTIONS,
-      stories: DEMO_STORIES,
+      requests: [],
+      questions: [],
+      stories: [],
     };
   });
 
-  // In-memory Bearer token & authenticated user (never persisted in localStorage/sessionStorage)
-  const [authToken, setAuthToken] = useState<string | null>(null);
+  // Authentication is restored from secure HTTP-only cookies, never browser storage.
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    const recoverSession = async () => {
+      try {
+        const result = await apiRequest<{ user: AuthUser }>('/api/auth/user/me');
+        if (active) setCurrentUser(result.user);
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          try {
+            await apiRequest<{ refreshed: boolean }>('/api/auth/refresh', { method: 'POST' });
+            const result = await apiRequest<{ user: AuthUser }>('/api/auth/user/me');
+            if (active) setCurrentUser(result.user);
+          } catch {
+            if (active) setCurrentUser(null);
+          }
+        } else if (active) {
+          setCurrentUser(null);
+        }
+      } finally {
+        if (active) setAuthLoading(false);
+      }
+    };
+
+    void recoverSession();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -188,115 +220,119 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const login = async (username: string, password: string): Promise<AuthResult> => {
     try {
-      const res = await fetch('/api/auth/login', {
+      await apiRequest<{ username: string }>('/api/auth/user/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       });
-      const data = (await res.json()) as {
-        token?: string;
-        user?: AuthUser;
-        error?: string;
-      };
-      if (!res.ok || !data.token || !data.user) {
-        return { ok: false, error: data.error || 'Unable to log in.' };
-      }
-      setAuthToken(data.token);
-      setCurrentUser(data.user);
+      const result = await apiRequest<{ user: AuthUser }>('/api/auth/user/me');
+      setCurrentUser(result.user);
       return { ok: true };
-    } catch {
-      return { ok: false, error: 'Network error while connecting to authentication service.' };
-    }
-  };
-
-  const register = async (username: string, password: string): Promise<AuthResult> => {
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = (await res.json()) as {
-        token?: string;
-        user?: AuthUser;
-        error?: string;
-      };
-      if (!res.ok || !data.token || !data.user) {
-        return { ok: false, error: data.error || 'Unable to create account.' };
+    } catch (error) {
+      if (error instanceof ApiError) {
+        return { ok: false, error: error.message };
       }
-      setAuthToken(data.token);
-      setCurrentUser(data.user);
-      return { ok: true };
-    } catch {
-      return { ok: false, error: 'Network error while connecting to authentication service.' };
+      return { ok: false, error: 'Unable to log in.' };
     }
   };
 
   const logout = async (): Promise<void> => {
-    const tokenSnapshot = authToken;
-    setAuthToken(null);
     setCurrentUser(null);
-    if (tokenSnapshot) {
-      try {
-        await fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${tokenSnapshot}` },
-        });
-      } catch {
-        // Ignore network error during logout cleanup
-      }
+    try {
+      await apiRequest<{ loggedOut: boolean }>('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // Cookie cleanup is best-effort when the network is unavailable.
     }
   };
 
-  const createSupportRequest: AppStateContextValue['createSupportRequest'] = (payload) => {
-    const today = new Date().toISOString().slice(0, 10);
-    const referenceCode = generateSafeCode('HV-2026', 5);
-    const uniqueUserId = generateSafeCode('UID', 5);
-    const initialStatus: RequestStatus = payload.consentGiven ? 'Submitted' : 'Awaiting consent';
+  const createSupportRequest: AppStateContextValue['createSupportRequest'] = async (payload) => {
+    const { audioBlob, ...requestPayload } = payload;
+    const selectedOrganizationId =
+      requestPayload.consentGiven &&
+      requestPayload.selectedOrganizationId &&
+      !requestPayload.selectedOrganizationId.startsWith('demo')
+        ? requestPayload.selectedOrganizationId
+        : undefined;
+    const contactDetails = [requestPayload.userName, requestPayload.contactPhone]
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .join(' | ');
 
+    const result = await apiRequest<{
+      id: string;
+      referenceCode: string;
+      status: 'submitted' | 'referred' | 'in_review' | 'responded' | 'closed' | 'withdrawn';
+      createdAt: string;
+      credentials: { username: string; password: string };
+    }>('/api/requests', {
+      method: 'POST',
+      body: JSON.stringify({
+        supportType: requestPayload.supportType,
+        message: requestPayload.situationMessage || 'Information request',
+        contactDetails: contactDetails || undefined,
+        safeContactTime: requestPayload.safeContactTimes,
+        consentToShare: requestPayload.consentGiven,
+        organizationId: selectedOrganizationId,
+      }),
+    });
+
+    if (audioBlob) {
+      await apiRequest<{ username: string }>('/api/auth/user/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: result.credentials.username,
+          password: result.credentials.password,
+        }),
+      });
+      const form = new FormData();
+      form.append('audio', audioBlob, 'voice-note.webm');
+      await apiRequest<{ uploaded: boolean }>(
+        `/api/requests/my/${encodeURIComponent(result.id)}/audio`,
+        {
+          method: 'POST',
+          body: form,
+          headers: undefined,
+        },
+      );
+      const session = await apiRequest<{ user: AuthUser }>('/api/auth/user/me');
+      setCurrentUser(session.user);
+    }
+
+    const statusMap: Record<typeof result.status, RequestStatus> = {
+      submitted: 'Submitted',
+      referred: 'Referred',
+      in_review: 'Under review',
+      responded: 'Responded',
+      closed: 'Closed',
+      withdrawn: 'Withdrawn',
+    };
+    const status = statusMap[result.status];
+    const createdAt = result.createdAt.slice(0, 10);
     const newRecord: SupportRequestRecord = {
-      ...payload,
-      referenceCode,
-      uniqueUserId,
-      status: initialStatus,
-      createdAt: today,
-      updatedAt: today,
+      ...requestPayload,
+      referenceCode: result.referenceCode,
+      uniqueUserId: '',
+      generatedUsername: result.credentials.username,
+      generatedPassword: result.credentials.password,
+      status,
+      createdAt,
+      updatedAt: createdAt,
       timeline: [
         {
-          status: initialStatus,
-          date: today,
+          status,
+          date: createdAt,
           note: payload.consentGiven
             ? `Request submitted with explicit consent for ${payload.selectedOrganizationName}.`
             : 'Saved without referral consent.',
         },
       ],
-      responses: [
-        {
-          id: `resp-${Date.now()}`,
-          sender: 'Platform Confirmation (Demo)',
-          date: today,
-          message:
-            'Your request has been logged in this frontend prototype. Keep your Reference Code and Unique User ID private to check for updates.',
-        },
-      ],
+      responses: [],
       additionalNotes: [],
-      isDemoData: true,
     };
 
     setState((prev) => ({
       ...prev,
       requests: [newRecord, ...prev.requests],
     }));
-
-    // Register anonymously with backend so authenticated Follow Up can query it later
-    fetch('/api/requests', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newRecord),
-    }).catch(() => {
-      // Session state fallback remains available
-    });
-
     return newRecord;
   };
 
@@ -325,34 +361,72 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     referenceCode: string,
     uniqueUserId: string,
   ): Promise<FollowUpLookupResult> => {
-    if (!authToken) {
-      return { unauthorized: true, error: 'Authentication required.' };
-    }
     try {
-      const res = await fetch('/api/follow-up/lookup', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({ referenceCode, uniqueUserId }),
-      });
-      if (res.status === 401) {
-        setAuthToken(null);
+      const result = await apiRequest<{
+        request: {
+          _id: string;
+          supportType: string;
+          message: string;
+          status: 'submitted' | 'referred' | 'in_review' | 'responded' | 'closed' | 'withdrawn';
+          consentToShare: boolean;
+          organizationId?: { name?: string };
+          updates: Array<{ status: string; note?: string; createdAt: string }>;
+          notes: Array<{ _id?: string; text: string; createdAt: string }>;
+          createdAt: string;
+          updatedAt: string;
+        };
+      }>(`/api/requests/my/${encodeURIComponent(uniqueUserId)}`);
+      const request = result.request;
+      const statusMap: Record<typeof request.status, RequestStatus> = {
+        submitted: 'Submitted',
+        referred: 'Referred',
+        in_review: 'Under review',
+        responded: 'Responded',
+        closed: 'Closed',
+        withdrawn: 'Withdrawn',
+      };
+      const record: SupportRequestRecord = {
+        id: request._id,
+        referenceCode,
+        uniqueUserId,
+        generatedUsername: currentUser?.username,
+        userName: currentUser?.username ?? 'Anonymous',
+        supportType: request.supportType as SupportCategory,
+        selectedOrganizationId: null,
+        selectedOrganizationName: request.organizationId?.name ?? 'No external referral',
+        situationMessage: request.message,
+        hasAudioNote: false,
+        contactPhone: '',
+        preferredContactMethod: '',
+        safeContactTimes: '',
+        consentGiven: request.consentToShare,
+        consentTimestamp: request.createdAt,
+        status: statusMap[request.status],
+        createdAt: request.createdAt,
+        updatedAt: request.updatedAt,
+        timeline: request.updates.map((update) => ({
+          status: statusMap[update.status as typeof request.status] ?? 'Submitted',
+          date: update.createdAt,
+          note: update.note ?? '',
+        })),
+        responses: [],
+        additionalNotes: request.notes.map((note) => ({
+          id: note._id ?? `${request._id}-${note.createdAt}`,
+          date: note.createdAt,
+          text: note.text,
+        })),
+      };
+      syncServerRecord(record);
+      return { record };
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
         setCurrentUser(null);
         return { unauthorized: true, error: 'Session expired. Please log in again.' };
       }
-      const data = (await res.json()) as {
-        record?: SupportRequestRecord;
-        error?: string;
+      return {
+        error:
+          error instanceof ApiError ? error.message : 'Unable to check follow-up status right now.',
       };
-      if (!res.ok || !data.record) {
-        return { error: data.error || 'No matching request found.' };
-      }
-      syncServerRecord(data.record);
-      return { record: data.record };
-    } catch {
-      return { error: 'Unable to check follow-up status right now.' };
     }
   };
 
@@ -361,34 +435,23 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     uniqueUserId: string,
     noteText: string,
   ): Promise<FollowUpLookupResult> => {
-    if (!authToken) {
-      return { unauthorized: true, error: 'Authentication required.' };
-    }
     try {
-      const res = await fetch('/api/follow-up/note', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
+      await apiRequest<{ note: { text: string } }>(
+        `/api/requests/my/${encodeURIComponent(uniqueUserId)}/notes`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ text: noteText }),
         },
-        body: JSON.stringify({ referenceCode, uniqueUserId, noteText }),
-      });
-      if (res.status === 401) {
-        setAuthToken(null);
+      );
+      return await lookupSupportRequestRemote(referenceCode, uniqueUserId);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
         setCurrentUser(null);
         return { unauthorized: true, error: 'Session expired. Please log in again.' };
       }
-      const data = (await res.json()) as {
-        record?: SupportRequestRecord;
-        error?: string;
+      return {
+        error: error instanceof ApiError ? error.message : 'Network error while saving note.',
       };
-      if (!res.ok || !data.record) {
-        return { error: data.error || 'Could not save update.' };
-      }
-      syncServerRecord(data.record);
-      return { record: data.record };
-    } catch {
-      return { error: 'Network error while saving note.' };
     }
   };
 
@@ -396,34 +459,23 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     referenceCode: string,
     uniqueUserId: string,
   ): Promise<FollowUpLookupResult> => {
-    if (!authToken) {
-      return { unauthorized: true, error: 'Authentication required.' };
-    }
     try {
-      const res = await fetch('/api/follow-up/withdraw', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
+      await apiRequest<{ status: string }>(
+        `/api/requests/my/${encodeURIComponent(uniqueUserId)}/withdraw`,
+        {
+          method: 'PATCH',
         },
-        body: JSON.stringify({ referenceCode, uniqueUserId }),
-      });
-      if (res.status === 401) {
-        setAuthToken(null);
+      );
+      return await lookupSupportRequestRemote(referenceCode, uniqueUserId);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
         setCurrentUser(null);
         return { unauthorized: true, error: 'Session expired. Please log in again.' };
       }
-      const data = (await res.json()) as {
-        record?: SupportRequestRecord;
-        error?: string;
+      return {
+        error:
+          error instanceof ApiError ? error.message : 'Network error while withdrawing request.',
       };
-      if (!res.ok || !data.record) {
-        return { error: data.error || 'Could not withdraw request.' };
-      }
-      syncServerRecord(data.record);
-      return { record: data.record };
-    } catch {
-      return { error: 'Network error while withdrawing request.' };
     }
   };
 
@@ -465,20 +517,33 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     regionLabel,
     body,
   ) => {
-    const today = new Date().toISOString().slice(0, 10);
-    const item: StoryItem = {
-      id: `user-demo-story-${Date.now()}`,
-      title: title.trim() || 'Shared Reflection (Demo Preview)',
-      purpose,
-      regionLabel: regionLabel.trim() || 'Ethiopia (Demo Submission)',
-      languageLabel:
-        state.language === 'am' ? 'Amharic' : state.language === 'om' ? 'Afaan Oromoo' : 'English',
-      publishedDate: today,
-      excerpt: body.trim().slice(0, 150) + (body.trim().length > 150 ? '…' : ''),
-      body: body.trim(),
-      isDemoData: true,
+    const purposeMap: Record<
+      StoryItem['purpose'],
+      'other' | 'awareness' | 'inspiration' | 'sharing' | 'advice'
+    > = {
+      'Awareness and education': 'awareness',
+      Inspiration: 'inspiration',
+      'Sharing experience': 'sharing',
+      'Advice for other girls': 'advice',
+      Other: 'other',
     };
-    void item;
+    const purposeValue = purposeMap[purpose];
+    const content = [
+      title.trim() ? `Title: ${title.trim()}` : '',
+      regionLabel.trim() ? `Region: ${regionLabel.trim()}` : '',
+      body.trim(),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    return apiRequest<{ id: string; status: 'pending'; createdAt: string }>('/api/stories', {
+      method: 'POST',
+      body: JSON.stringify({
+        content,
+        purpose: purposeValue,
+        language: state.language,
+      }),
+    }).then(() => undefined);
   };
 
   return (
@@ -494,9 +559,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         toggleLowBandwidthMode,
         t: TRANSLATIONS[state.language],
         currentUser,
-        isAuthenticated: Boolean(authToken && currentUser),
+        isAuthenticated: Boolean(currentUser),
+        authLoading,
         login,
-        register,
         logout,
         requests: state.requests,
         createSupportRequest,

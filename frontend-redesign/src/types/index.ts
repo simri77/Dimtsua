@@ -28,12 +28,15 @@ export interface Organization {
   demoStatusLabel: string;
   lastCheckedDate: string;
   summary: string;
-  isDemoData: true;
+  isDemoData?: boolean;
 }
 
 export interface SupportRequestRecord {
+  id?: string;
   referenceCode: string;
   uniqueUserId: string;
+  generatedUsername?: string;
+  generatedPassword?: string;
   userName: string;
   supportType: SupportCategory;
   selectedOrganizationId: string | null;

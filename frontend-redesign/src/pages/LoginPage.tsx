@@ -7,26 +7,20 @@ import {
   Eye,
   EyeOff,
   Lock,
-  LogIn,
   ShieldCheck,
-  UserPlus,
 } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { FadeInUp, PageTransition } from '../components/MotionPrimitives';
 
-type AuthMode = 'login' | 'register';
-
 export const LoginPage: React.FC = () => {
-  const { isAuthenticated, currentUser, login, register, logout, t } = useAppState();
+  const { isAuthenticated, currentUser, login, logout, t } = useAppState();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectFrom = (location.state as { from?: string } | null)?.from;
 
-  const [mode, setMode] = useState<AuthMode>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -44,16 +38,8 @@ export const LoginPage: React.FC = () => {
       setError('Password must be at least 8 characters long.');
       return;
     }
-    if (mode === 'register' && password !== confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-
     setSubmitting(true);
-    const result =
-      mode === 'login'
-        ? await login(cleanUsername, password)
-        : await register(cleanUsername, password);
+    const result = await login(cleanUsername, password);
     setSubmitting(false);
 
     if (!result.ok) {
@@ -78,11 +64,7 @@ export const LoginPage: React.FC = () => {
                 {t.brandName} · {t.brandEthiopic}
               </p>
               <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight">
-                {isAuthenticated
-                  ? 'Account Active'
-                  : mode === 'login'
-                    ? 'Sign In to Follow Up'
-                    : 'Create a Follow-Up Account'}
+                {isAuthenticated ? 'Account Active' : 'Sign In to Follow Up'}
               </h1>
               <p className="mt-2 text-sm text-[#E8DDF1]/90 leading-relaxed max-w-md mx-auto">
                 Sign in securely to view and update private Follow Up support requests. All other
@@ -101,8 +83,8 @@ export const LoginPage: React.FC = () => {
                     aria-hidden="true"
                   />
                   <span>
-                    Follow Up access is protected. Please sign in or create an account to check your
-                    Reference Code and Unique User ID.
+                    Follow Up access is protected. Please sign in with the username and password
+                    generated when you submitted a support request.
                   </span>
                 </div>
               )}
@@ -141,48 +123,6 @@ export const LoginPage: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Mode Switch Tabs */}
-                  <div
-                    role="tablist"
-                    aria-label="Authentication mode"
-                    className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/20"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={mode === 'login'}
-                      onClick={() => {
-                        setMode('login');
-                        setError('');
-                      }}
-                      className={`min-h-[42px] rounded-xl text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer ${
-                        mode === 'login'
-                          ? 'bg-[#563477] dark:bg-[#A98BCB] text-white dark:text-[#17121F] shadow-sm'
-                          : 'text-[#30243C]/80 dark:text-[#C2B8CB] hover:text-[#30243C] dark:hover:text-white'
-                      }`}
-                    >
-                      <LogIn className="h-4 w-4" aria-hidden="true" />
-                      <span>Log In</span>
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={mode === 'register'}
-                      onClick={() => {
-                        setMode('register');
-                        setError('');
-                      }}
-                      className={`min-h-[42px] rounded-xl text-sm font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer ${
-                        mode === 'register'
-                          ? 'bg-[#563477] dark:bg-[#A98BCB] text-white dark:text-[#17121F] shadow-sm'
-                          : 'text-[#30243C]/80 dark:text-[#C2B8CB] hover:text-[#30243C] dark:hover:text-white'
-                      }`}
-                    >
-                      <UserPlus className="h-4 w-4" aria-hidden="true" />
-                      <span>Create Account</span>
-                    </button>
-                  </div>
-
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div>
                       <label
@@ -223,7 +163,7 @@ export const LoginPage: React.FC = () => {
                           required
                           minLength={8}
                           maxLength={128}
-                          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                          autoComplete="current-password"
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="Minimum 8 characters"
@@ -244,29 +184,6 @@ export const LoginPage: React.FC = () => {
                       </div>
                     </div>
 
-                    {mode === 'register' && (
-                      <div>
-                        <label
-                          htmlFor="auth-confirm-password"
-                          className="block text-sm font-medium text-[#30243C] dark:text-[#F8F5FA] mb-1.5"
-                        >
-                          Confirm Password
-                        </label>
-                        <input
-                          id="auth-confirm-password"
-                          type={showPassword ? 'text' : 'password'}
-                          required
-                          minLength={8}
-                          maxLength={128}
-                          autoComplete="new-password"
-                          value={confirmPassword}
-                          onChange={(e) => setConfirmPassword(e.target.value)}
-                          placeholder="Re-enter your password"
-                          className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8]/35 dark:bg-[#17121F] text-sm text-[#30243C] dark:text-[#F8F5FA] placeholder:text-[#30243C]/50 dark:placeholder:text-[#C2B8CB]/60 focus:bg-white dark:focus:bg-[#17121F] focus:border-[#563477] dark:focus:border-[#A98BCB]"
-                        />
-                      </div>
-                    )}
-
                     {error && (
                       <div
                         role="alert"
@@ -285,13 +202,7 @@ export const LoginPage: React.FC = () => {
                       disabled={submitting}
                       className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-gradient-to-r from-[#563477] to-[#30243C] dark:from-[#A98BCB] dark:to-[#8B6CB0] text-white dark:text-[#17121F] text-sm font-bold hover:opacity-95 disabled:opacity-60 transition-opacity inline-flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>
-                        {submitting
-                          ? 'Verifying...'
-                          : mode === 'login'
-                            ? 'Log In & Unlock Follow Up'
-                            : 'Create Account & Continue'}
-                      </span>
+                      <span>{submitting ? 'Verifying...' : 'Log In & Unlock Follow Up'}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </form>

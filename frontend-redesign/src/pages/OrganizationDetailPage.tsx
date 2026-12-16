@@ -1,14 +1,98 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Clock, Globe, MapPin, Phone, ShieldAlert } from 'lucide-react';
-import { DEMO_ORGANIZATIONS } from '../data/organizations';
 import { AudioGuide } from '../components/AudioGuide';
 import { PageHeader } from '../components/PageHeader';
 import { PageTransition } from '../components/MotionPrimitives';
+import { Organization } from '../types';
+import { ApiError, apiRequest } from '../api/client';
 
 export const OrganizationDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const org = DEMO_ORGANIZATIONS.find((item) => item.id === id);
+  const [org, setOrg] = useState<Organization | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    apiRequest<{
+      organization: {
+        _id: string;
+        name?: string;
+        organizationName?: string;
+        description: string;
+        services: string[];
+        servicesOffered?: string[];
+        languages?: string[];
+        location?: { region: string; city: string; address: string };
+        operatingHours?: string;
+        contacts?: { phone?: string; hotline?: string };
+        lastCheckedAt?: string;
+      };
+    }>(`/api/organizations/${encodeURIComponent(id)}`)
+      .then((result) => {
+        if (!active) return;
+        const raw = result.organization;
+        const serviceMap: Record<string, Organization['serviceCategory']> = {
+          counseling: 'Counseling',
+          legal: 'Legal help',
+          health: 'Healthcare',
+          safety: 'Safety support',
+          information: 'Information only',
+          police: 'Safety support',
+        };
+        setOrg({
+          id: raw._id,
+          name: raw.name ?? raw.organizationName ?? 'Support Organization',
+          serviceCategory: serviceMap[raw.services[0] ?? 'information'] ?? 'Information only',
+          region: raw.location?.region ?? '',
+          town: raw.location?.city ?? '',
+          areaDescription: raw.location?.address ?? '',
+          coordinates: { x: 50, y: 50 },
+          languagesSupported: raw.languages ?? [],
+          contactPhone: raw.contacts?.phone ?? raw.contacts?.hotline ?? 'Not publicly listed',
+          contactHours: raw.operatingHours ?? 'Contact for hours',
+          safeContactNotes: raw.description,
+          servicesOffered: raw.servicesOffered ?? raw.services,
+          demoStatusLabel: 'Verified',
+          lastCheckedDate: raw.lastCheckedAt ? raw.lastCheckedAt.slice(0, 10) : '',
+          summary: raw.description,
+          isDemoData: false,
+        });
+      })
+      .catch((caught) => {
+        if (active)
+          setError(caught instanceof ApiError ? caught.message : 'Unable to load organization.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-sm text-[#30243C]/75">
+        Loading organization...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold text-[#30243C] dark:text-[#F8F5FA]">
+          Organization unavailable
+        </h1>
+        <p className="mt-3 text-sm text-[#30243C]/75" role="alert">
+          {error}
+        </p>
+      </div>
+    );
+  }
 
   if (!org) {
     return (
@@ -48,11 +132,6 @@ export const OrganizationDetailPage: React.FC = () => {
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-6">
-        <div className="rounded-2xl bg-white dark:bg-[#2B2036] border border-[#D6B879] dark:border-[#D6B879]/65 px-4 py-3 text-xs sm:text-sm text-[#30243C] dark:text-[#F8F5FA]">
-          <strong>Fictional Demonstration Entry:</strong> This organization profile is sample
-          prototype data. Do not rely on demo phone numbers in a real situation.
-        </div>
-
         <article className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hv-card-shadow p-6 sm:p-10 space-y-7">
           <AudioGuide
             title={`Listen to summary for ${org.name}`}

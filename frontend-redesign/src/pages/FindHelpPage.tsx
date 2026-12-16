@@ -1,11 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, List, Map as MapIcon, MapPin, Phone, Search, ShieldOff } from 'lucide-react';
 import { motion } from 'motion/react';
-import { DEMO_ORGANIZATIONS } from '../data/organizations';
 import { Organization, SupportCategory } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { PageTransition, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import { ApiError, apiRequest } from '../api/client';
 
 const SERVICE_FILTERS: ('All' | SupportCategory)[] = [
   'All',
@@ -27,16 +27,82 @@ export const FindHelpPage: React.FC = () => {
   const [languageFilter, setLanguageFilter] = useState('All');
   const [noLocationShare, setNoLocationShare] = useState(true);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
-  const [selectedMapOrg, setSelectedMapOrg] = useState<Organization | null>(DEMO_ORGANIZATIONS[0]);
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [selectedMapOrg, setSelectedMapOrg] = useState<Organization | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{
+      organizations: Array<{
+        _id: string;
+        name?: string;
+        organizationName?: string;
+        description: string;
+        services: string[];
+        servicesOffered?: string[];
+        languages?: string[];
+        location?: { region: string; city: string; address: string };
+        operatingHours?: string;
+        contacts?: { phone?: string; hotline?: string };
+        lastCheckedAt?: string;
+      }>;
+    }>('/api/organizations')
+      .then((result) => {
+        if (!active) return;
+        const serviceMap: Record<string, SupportCategory> = {
+          counseling: 'Counseling',
+          legal: 'Legal help',
+          health: 'Healthcare',
+          safety: 'Safety support',
+          information: 'Information only',
+          police: 'Safety support',
+        };
+        const mapped = result.organizations.map((org) => {
+          const category = serviceMap[org.services[0] ?? 'information'] ?? 'Information only';
+          return {
+            id: org._id,
+            name: org.name ?? org.organizationName ?? 'Support Organization',
+            serviceCategory: category,
+            region: org.location?.region ?? '',
+            town: org.location?.city ?? '',
+            areaDescription: org.location?.address ?? '',
+            coordinates: { x: 50, y: 50 },
+            languagesSupported: org.languages ?? [],
+            contactPhone: org.contacts?.phone ?? org.contacts?.hotline ?? 'Not publicly listed',
+            contactHours: org.operatingHours ?? 'Contact for hours',
+            safeContactNotes: org.description,
+            servicesOffered: org.servicesOffered ?? org.services,
+            demoStatusLabel: 'Verified',
+            lastCheckedDate: org.lastCheckedAt ? org.lastCheckedAt.slice(0, 10) : '',
+            summary: org.description,
+            isDemoData: false,
+          };
+        });
+        setOrganizations(mapped);
+        setSelectedMapOrg(mapped[0] ?? null);
+      })
+      .catch((caught) => {
+        if (active)
+          setError(caught instanceof ApiError ? caught.message : 'Unable to load organizations.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const availableLanguages = useMemo(() => {
     const set = new Set<string>();
-    DEMO_ORGANIZATIONS.forEach((org) => org.languagesSupported.forEach((lang) => set.add(lang)));
+    organizations.forEach((org) => org.languagesSupported.forEach((lang) => set.add(lang)));
     return ['All', ...Array.from(set)];
-  }, []);
+  }, [organizations]);
 
   const filteredOrganizations = useMemo(() => {
-    return DEMO_ORGANIZATIONS.filter((org) => {
+    return organizations.filter((org) => {
       const q = locationQuery.trim().toLowerCase();
       const matchesQuery =
         !q ||
@@ -52,14 +118,14 @@ export const FindHelpPage: React.FC = () => {
 
       return matchesQuery && matchesService && matchesLanguage;
     });
-  }, [locationQuery, serviceFilter, languageFilter]);
+  }, [organizations, locationQuery, serviceFilter, languageFilter]);
 
   return (
     <PageTransition>
       <PageHeader
         eyebrow="Support Directory · Non-Tracking Search"
         title="Find Support Near You"
-        description="Search demonstration organizations by town, area, support type, or language spoken—without sharing your GPS location."
+        description="Search verified organizations by town, area, support type, or language spoken—without sharing your GPS location."
         action={
           <div className="inline-flex items-center p-1 rounded-2xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 shadow-xs">
             <button
@@ -91,11 +157,19 @@ export const FindHelpPage: React.FC = () => {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
-        <div className="rounded-2xl bg-white dark:bg-[#2B2036] border border-[#D6B879] dark:border-[#D6B879]/65 px-4 py-3.5 text-xs sm:text-sm text-[#30243C] dark:text-[#F8F5FA]">
-          <strong>Demonstration Directory Only:</strong> All organizations, phone numbers, and
-          verification entries below are fictional sample data for this frontend prototype. They do
-          not represent real Ethiopian support contacts or live verification.
-        </div>
+        {loading && (
+          <div className="text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
+            Loading verified organizations...
+          </div>
+        )}
+        {error && (
+          <div
+            role="alert"
+            className="rounded-2xl border border-[#563477] p-4 text-sm text-[#30243C] dark:text-[#F8F5FA]"
+          >
+            {error}
+          </div>
+        )}
 
         {/* Search & Privacy Controls */}
         <section className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hv-card-shadow p-5 sm:p-7 space-y-5">
@@ -207,7 +281,7 @@ export const FindHelpPage: React.FC = () => {
             <strong className="text-[#30243C] dark:text-[#F8F5FA]">
               {filteredOrganizations.length}
             </strong>{' '}
-            demonstration {filteredOrganizations.length === 1 ? 'organization' : 'organizations'}
+            verified {filteredOrganizations.length === 1 ? 'organization' : 'organizations'}
           </p>
           {(locationQuery || serviceFilter !== 'All' || languageFilter !== 'All') && (
             <button
@@ -228,7 +302,7 @@ export const FindHelpPage: React.FC = () => {
         {filteredOrganizations.length === 0 ? (
           <div className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-10 text-center hv-card-shadow">
             <p className="text-base font-semibold text-[#30243C] dark:text-[#F8F5FA]">
-              No demonstration organizations match those filters
+              No verified organizations match those filters
             </p>
             <p className="mt-2 text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
               Try clearing the town search or selecting &ldquo;All&rdquo; for service type and

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -15,6 +15,7 @@ import { useAppState } from '../context/AppStateContext';
 import { RequestStatus, SupportRequestRecord } from '../types';
 import { PageHeader } from '../components/PageHeader';
 import { PageTransition } from '../components/MotionPrimitives';
+import { ApiError, apiRequest } from '../api/client';
 
 const STATUS_SEQUENCE: RequestStatus[] = [
   'Submitted',
@@ -46,10 +47,74 @@ export const FollowUpPage: React.FC = () => {
   } | null>(null);
   const [validationError, setValidationError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [ownedRequests, setOwnedRequests] = useState<SupportRequestRecord[]>([]);
+  const [ownedError, setOwnedError] = useState('');
 
   const [newNote, setNewNote] = useState('');
   const [noteMessage, setNoteMessage] = useState('');
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{
+      requests: Array<{
+        _id: string;
+        supportType: string;
+        status: 'submitted' | 'referred' | 'in_review' | 'responded' | 'closed' | 'withdrawn';
+        organizationId?: { name?: string };
+        createdAt: string;
+        updatedAt: string;
+      }>;
+    }>('/api/requests/my')
+      .then((result) => {
+        if (!active) return;
+        const statusMap: Record<
+          'submitted' | 'referred' | 'in_review' | 'responded' | 'closed' | 'withdrawn',
+          RequestStatus
+        > = {
+          submitted: 'Submitted',
+          referred: 'Referred',
+          in_review: 'Under review',
+          responded: 'Responded',
+          closed: 'Closed',
+          withdrawn: 'Withdrawn',
+        };
+        setOwnedRequests(
+          result.requests.map((request) => ({
+            id: request._id,
+            referenceCode: '',
+            uniqueUserId: request._id,
+            userName: currentUser?.username ?? 'Anonymous',
+            supportType: request.supportType as SupportRequestRecord['supportType'],
+            selectedOrganizationId: null,
+            selectedOrganizationName: request.organizationId?.name ?? 'No external referral',
+            situationMessage: '',
+            hasAudioNote: false,
+            contactPhone: '',
+            preferredContactMethod: '',
+            safeContactTimes: '',
+            consentGiven: false,
+            consentTimestamp: request.createdAt,
+            status: statusMap[request.status],
+            createdAt: request.createdAt,
+            updatedAt: request.updatedAt,
+            timeline: [],
+            responses: [],
+            additionalNotes: [],
+          })),
+        );
+      })
+      .catch((error) => {
+        if (active) {
+          setOwnedError(
+            error instanceof ApiError ? error.message : 'Unable to load your requests.',
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.username]);
 
   const runLookup = async (ref: string, uid: string) => {
     setIsLoading(true);
@@ -116,12 +181,6 @@ export const FollowUpPage: React.FC = () => {
     setConfirmWithdraw(false);
   };
 
-  const fillDemo = async (ref: string, uid: string) => {
-    setReferenceCode(ref);
-    setUniqueUserId(uid);
-    await runLookup(ref, uid);
-  };
-
   const handleLogout = async () => {
     await logout();
     navigate('/', { replace: true });
@@ -146,6 +205,40 @@ export const FollowUpPage: React.FC = () => {
       />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
+        <section className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hv-card-shadow p-6 sm:p-8 space-y-4">
+          <h2 className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA]">
+            Your Support Requests
+          </h2>
+          {ownedError && (
+            <p role="alert" className="text-sm text-[#563477] dark:text-[#D6B879]">
+              {ownedError}
+            </p>
+          )}
+          {!ownedError && ownedRequests.length === 0 && (
+            <p className="text-sm text-[#30243C]/75 dark:text-[#C2B8CB]">
+              No personal support requests have been submitted for this account.
+            </p>
+          )}
+          {ownedRequests.map((request) => (
+            <button
+              type="button"
+              key={request.id}
+              onClick={() => void runLookup(request.id ?? '', request.id ?? '')}
+              className="w-full text-left rounded-2xl border border-[#E8DDF1] dark:border-[#A98BCB]/25 bg-[#F4EFF8]/50 dark:bg-[#21192B] p-4 hover:bg-[#E8DDF1]/60 dark:hover:bg-[#3A2C4A] cursor-pointer"
+            >
+              <p className="text-xs font-semibold text-[#563477] dark:text-[#C5A9DF]">
+                {request.supportType} · {request.status}
+              </p>
+              <p className="mt-1 text-sm font-medium text-[#30243C] dark:text-[#F8F5FA]">
+                {request.selectedOrganizationName}
+              </p>
+              <p className="mt-1 text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
+                Updated {request.updatedAt}
+              </p>
+            </button>
+          ))}
+        </section>
+
         {/* Private Lookup Form */}
         <section className="rounded-3xl bg-white dark:bg-[#2B2036] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hv-card-shadow p-6 sm:p-8 space-y-5">
           <form onSubmit={(e) => void handleCheckStatus(e)} className="space-y-4">
@@ -221,35 +314,6 @@ export const FollowUpPage: React.FC = () => {
               </p>
             </div>
           </form>
-
-          {/* Prototype Demo Helper */}
-          <details className="pt-4 border-t border-[#E8DDF1] dark:border-[#A98BCB]/20 text-xs text-[#30243C]/80 dark:text-[#C2B8CB]">
-            <summary className="cursor-pointer font-semibold text-[#563477] dark:text-[#C5A9DF]">
-              Try prototype demonstration credentials
-            </summary>
-            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => void fillDemo('HV-DEMO-4821', 'UID-1042-A')}
-                className="text-left p-3 rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] transition-colors cursor-pointer"
-              >
-                <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">
-                  Demo 1 · Responded
-                </p>
-                <p className="mt-0.5 tabular-nums">Code: HV-DEMO-4821 · ID: UID-1042-A</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => void fillDemo('HV-DEMO-7390', 'UID-8819-B')}
-                className="text-left p-3 rounded-xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] transition-colors cursor-pointer"
-              >
-                <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">
-                  Demo 2 · Awaiting consent
-                </p>
-                <p className="mt-0.5 tabular-nums">Code: HV-DEMO-7390 · ID: UID-8819-B</p>
-              </button>
-            </div>
-          </details>
         </section>
 
         {/* Lookup Result */}

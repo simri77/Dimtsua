@@ -15,12 +15,12 @@ import {
   Trash2,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { DEMO_ORGANIZATIONS } from '../data/organizations';
 import { useAppState } from '../context/AppStateContext';
 import { AudioGuide } from '../components/AudioGuide';
 import { PageHeader } from '../components/PageHeader';
 import { PageTransition } from '../components/MotionPrimitives';
-import { SupportCategory, SupportRequestRecord } from '../types';
+import { Organization, SupportCategory, SupportRequestRecord } from '../types';
+import { ApiError, apiRequest } from '../api/client';
 
 const SUPPORT_TYPES: {
   type: SupportCategory;
@@ -80,6 +80,7 @@ export const NeedHelpPage: React.FC = () => {
   );
   const [selectedOrgId, setSelectedOrgId] = useState<string>(initialOrgId);
   const [situationMessage, setSituationMessage] = useState('');
+  const [organizations, setOrganizations] = useState<Organization[]>([]);
 
   // Optional audio recording state
   const [isRecording, setIsRecording] = useState(false);
@@ -91,6 +92,7 @@ export const NeedHelpPage: React.FC = () => {
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const audioBlobRef = useRef<Blob | null>(null);
   const recordTimerRef = useRef<number | null>(null);
   const audioElRef = useRef<HTMLAudioElement | null>(null);
 
@@ -105,8 +107,52 @@ export const NeedHelpPage: React.FC = () => {
 
   // Validation & Submission
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState<SupportRequestRecord | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{
+      organizations: Array<{
+        _id: string;
+        name?: string;
+        organizationName?: string;
+        description: string;
+        services: string[];
+        location?: { region: string; city: string; address: string };
+      }>;
+    }>('/api/organizations')
+      .then((result) => {
+        if (!active) return;
+        setOrganizations(
+          result.organizations.map((org) => ({
+            id: org._id,
+            name: org.name ?? org.organizationName ?? 'Support Organization',
+            serviceCategory: 'Information only',
+            region: org.location?.region ?? '',
+            town: org.location?.city ?? '',
+            areaDescription: org.location?.address ?? '',
+            coordinates: { x: 50, y: 50 },
+            languagesSupported: [],
+            contactPhone: '',
+            contactHours: '',
+            safeContactNotes: org.description,
+            servicesOffered: org.services,
+            demoStatusLabel: 'Verified',
+            lastCheckedDate: '',
+            summary: org.description,
+            isDemoData: false,
+          })),
+        );
+      })
+      .catch(() => {
+        if (active) setOrganizations([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -119,13 +165,13 @@ export const NeedHelpPage: React.FC = () => {
     };
   }, [audioUrl]);
 
-  const selectedOrg = DEMO_ORGANIZATIONS.find((o) => o.id === selectedOrgId) || null;
+  const selectedOrg = organizations.find((o) => o.id === selectedOrgId) || null;
   const orgDisplayName =
     supportType === 'Information only'
       ? 'No external organization (Information only)'
       : selectedOrg
         ? selectedOrg.name
-        : 'General Support Coordination (Demo)';
+        : 'General Support Coordination';
 
   const startRecording = async () => {
     setErrorMsg('');
@@ -146,6 +192,7 @@ export const NeedHelpPage: React.FC = () => {
 
         recorder.onstop = () => {
           const blob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+          audioBlobRef.current = blob;
           const url = URL.createObjectURL(blob);
           setAudioUrl(url);
           setHasAudioNote(true);
@@ -160,13 +207,11 @@ export const NeedHelpPage: React.FC = () => {
         }, 1000);
         return;
       } catch {
-        // Fallback to prototype voice-note timer if microphone permission is unavailable/declined
+        // Fallback timer if microphone permission is unavailable or declined
       }
     }
 
-    setAudioNoteNotice(
-      'Microphone access unavailable in this browser; running a prototype voice-note timer preview.',
-    );
+    setAudioNoteNotice('Microphone access unavailable. No audio recording has been created.');
     setIsRecording(true);
     recordTimerRef.current = window.setInterval(() => {
       setRecordingSec((s) => s + 1);
@@ -182,7 +227,7 @@ export const NeedHelpPage: React.FC = () => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop();
     } else {
-      setHasAudioNote(true);
+      setHasAudioNote(false);
     }
   };
 
@@ -191,6 +236,7 @@ export const NeedHelpPage: React.FC = () => {
       URL.revokeObjectURL(audioUrl);
     }
     setAudioUrl(null);
+    audioBlobRef.current = null;
     setHasAudioNote(false);
     setRecordingSec(0);
     setIsPlayingAudio(false);
@@ -240,7 +286,7 @@ export const NeedHelpPage: React.FC = () => {
     }
   };
 
-  const handleSubmit = (saveWithoutConsent = false) => {
+  const handleSubmit = async (saveWithoutConsent = false) => {
     setErrorMsg('');
     if (!saveWithoutConsent && consentChoice !== 'agree') {
       setErrorMsg(
@@ -250,26 +296,34 @@ export const NeedHelpPage: React.FC = () => {
     }
 
     const finalSupportType: SupportCategory = supportType || 'Information only';
-    const record = createSupportRequest({
-      userName: userName.trim() || 'Anonymous',
-      supportType: finalSupportType,
-      selectedOrganizationId: saveWithoutConsent ? null : selectedOrg?.id || null,
-      selectedOrganizationName: saveWithoutConsent
-        ? 'Not referred (User declined external sharing)'
-        : orgDisplayName,
-      situationMessage: situationMessage.trim(),
-      hasAudioNote,
-      audioDurationSec: hasAudioNote ? recordingSec : undefined,
-      contactPhone: contactPhone.trim(),
-      preferredContactMethod,
-      safeContactTimes,
-      consentGiven: !saveWithoutConsent && consentChoice === 'agree',
-      consentTimestamp: new Date().toISOString(),
-    });
+    setIsSubmitting(true);
+    try {
+      const record = await createSupportRequest({
+        userName: userName.trim() || 'Anonymous',
+        supportType: finalSupportType,
+        selectedOrganizationId: saveWithoutConsent ? null : selectedOrg?.id || null,
+        selectedOrganizationName: saveWithoutConsent
+          ? 'Not referred (User declined external sharing)'
+          : orgDisplayName,
+        situationMessage: situationMessage.trim(),
+        hasAudioNote,
+        audioDurationSec: hasAudioNote ? recordingSec : undefined,
+        contactPhone: contactPhone.trim(),
+        preferredContactMethod,
+        safeContactTimes,
+        consentGiven: !saveWithoutConsent && consentChoice === 'agree',
+        consentTimestamp: new Date().toISOString(),
+        audioBlob: audioBlobRef.current ?? undefined,
+      });
 
-    setSubmittedRecord(record);
-    setStep(6);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+      setSubmittedRecord(record);
+      setStep(6);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : 'Unable to submit the support request.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const copyToClipboard = async (text: string, label: string) => {
@@ -288,7 +342,7 @@ export const NeedHelpPage: React.FC = () => {
     3: 'Step 3 of 6. Name and phone number are completely optional. You can choose to follow up only using your private code.',
     4: 'Step 4 of 6. Read carefully about what information is collected, why it is collected, who sees it, and privacy limits on shared phones.',
     5: 'Step 5 of 6. Review the exact details and choose Agree or Decline. Nothing is shared without your explicit choice.',
-    6: 'Step 6 of 6. Your demonstration request is saved. Copy your reference code, unique user ID, and username and keep them safe.',
+    6: 'Step 6 of 6. Your support request is saved. Copy your reference code and generated login credentials and keep them safe.',
   };
 
   return (
@@ -426,7 +480,7 @@ export const NeedHelpPage: React.FC = () => {
                         htmlFor="preferred-org"
                         className="block text-sm font-medium text-[#30243C] dark:text-[#F8F5FA] mb-1.5"
                       >
-                        Preferred demonstration organization (optional)
+                        Preferred organization (optional)
                       </label>
                       <select
                         id="preferred-org"
@@ -434,8 +488,8 @@ export const NeedHelpPage: React.FC = () => {
                         onChange={(e) => setSelectedOrgId(e.target.value)}
                         className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8]/40 dark:bg-[#17121F] text-sm text-[#30243C] dark:text-[#F8F5FA]"
                       >
-                        <option value="">General Support Coordination (Demo)</option>
-                        {DEMO_ORGANIZATIONS.map((org) => (
+                        <option value="">General Support Coordination</option>
+                        {organizations.map((org) => (
                           <option key={org.id} value={org.id}>
                             {org.name} — {org.town}
                           </option>
@@ -718,12 +772,11 @@ export const NeedHelpPage: React.FC = () => {
 
                     <div className="rounded-2xl bg-[#F4EFF8]/60 dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-4">
                       <p className="font-semibold text-[#30243C] dark:text-[#F8F5FA]">
-                        4. Demonstration prototype disclosure
+                        4. Submission disclosure
                       </p>
                       <p className="mt-1">
-                        This frontend prototype saves your submission only inside your current
-                        browser session so you can test the Follow Up tracker. No real external
-                        referral is transmitted.
+                        This submission is sent securely to the Her Voice service. Information is
+                        shared externally only with your explicit referral consent.
                       </p>
                     </div>
                   </div>
@@ -871,6 +924,7 @@ export const NeedHelpPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleSubmit(true)}
+                          disabled={isSubmitting}
                           className="min-h-[44px] px-4 py-2 rounded-xl bg-[#30243C] dark:bg-[#A98BCB] text-white dark:text-[#17121F] text-sm font-semibold hover:bg-[#563477] dark:hover:bg-[#C5A9DF] cursor-pointer"
                         >
                           Save Private Draft Code (No Referral)
@@ -896,14 +950,13 @@ export const NeedHelpPage: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-[#563477] dark:text-[#C5A9DF]">
-                        Demonstration Request Confirmation
+                        Support Request Confirmation
                       </p>
                       <h2 className="mt-0.5 text-2xl font-bold text-[#30243C] dark:text-[#F8F5FA]">
-                        Your request has been recorded locally
+                        Your request was submitted securely
                       </h2>
                       <p className="mt-1.5 text-sm text-[#30243C]/80 dark:text-[#C2B8CB] leading-relaxed">
-                        Keep your Reference Code, Unique ID, and Username private. Because this is a
-                        frontend prototype, no live external organization was contacted.
+                        Keep your Reference Code and generated login credentials private.
                       </p>
                     </div>
                   </div>
@@ -913,9 +966,8 @@ export const NeedHelpPage: React.FC = () => {
                     role="note"
                     className="rounded-2xl bg-[#F4EFF8] dark:bg-[#21192B] border border-[#D6B879] dark:border-[#D6B879]/65 p-4 text-sm text-[#30243C] dark:text-[#F8F5FA] leading-relaxed"
                   >
-                    <strong>Important Notice:</strong> Make sure that the unique ID and the user
-                    name is saved somewhere safe and do not forget it. Once you forget it, you will
-                    have to register again.
+                    <strong>Important Notice:</strong> Save the generated username and password
+                    somewhere private. They are required to access your personal follow-up page.
                   </div>
 
                   <div className="rounded-2xl bg-white dark:bg-[#21192B] border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-5 space-y-4">
@@ -938,33 +990,26 @@ export const NeedHelpPage: React.FC = () => {
                       </button>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E8DDF1] dark:border-[#A98BCB]/20">
-                      <div>
-                        <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
-                          Unique User ID
-                        </p>
-                        <p className="text-lg font-bold text-[#30243C] dark:text-[#F8F5FA] tabular-nums tracking-wide">
-                          {submittedRecord.uniqueUserId}
-                        </p>
+                    {submittedRecord.generatedUsername && (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-3">
+                          <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
+                            Generated Username
+                          </p>
+                          <p className="mt-1 font-bold text-[#30243C] dark:text-[#F8F5FA] break-all">
+                            {submittedRecord.generatedUsername}
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/25 p-3">
+                          <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
+                            Generated Password
+                          </p>
+                          <p className="mt-1 font-bold text-[#30243C] dark:text-[#F8F5FA] break-all">
+                            {submittedRecord.generatedPassword}
+                          </p>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => copyToClipboard(submittedRecord.uniqueUserId, 'uid')}
-                        className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[#E8DDF1] dark:border-[#A98BCB]/30 bg-[#F4EFF8] dark:bg-[#2B2036] text-xs font-semibold text-[#30243C] dark:text-[#F8F5FA] hover:bg-[#E8DDF1] dark:hover:bg-[#3A2C4A] inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-                      >
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{copiedField === 'uid' ? 'Copied' : 'Copy Unique ID'}</span>
-                      </button>
-                    </div>
-
-                    <div>
-                      <p className="text-xs text-[#30243C]/65 dark:text-[#C2B8CB]">
-                        Saved User Name
-                      </p>
-                      <p className="text-base font-semibold text-[#30243C] dark:text-[#F8F5FA]">
-                        {submittedRecord.userName}
-                      </p>
-                    </div>
+                    )}
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-3">
@@ -1019,14 +1064,14 @@ export const NeedHelpPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleSubmit(false)}
-                  disabled={consentChoice !== 'agree'}
+                  disabled={consentChoice !== 'agree' || isSubmitting}
                   className={`min-h-[46px] px-6 py-2.5 rounded-xl text-sm font-semibold transition-all inline-flex items-center gap-2 ${
                     consentChoice === 'agree'
                       ? 'bg-gradient-to-r from-[#563477] to-[#30243C] dark:from-[#A98BCB] dark:to-[#8B6CB0] text-white dark:text-[#17121F] hover:opacity-95 cursor-pointer'
                       : 'bg-[#E8DDF1] dark:bg-[#21192B] text-[#30243C]/50 dark:text-[#C2B8CB]/40 cursor-not-allowed'
                   }`}
                 >
-                  <span>Submit Support Request</span>
+                  <span>{isSubmitting ? 'Submitting...' : 'Submit Support Request'}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               )}
