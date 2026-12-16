@@ -18,6 +18,11 @@ export interface IRequestUpdate {
   createdAt: Date;
 }
 
+export interface IRequestNote {
+  text: string;
+  createdAt: Date;
+}
+
 export interface ISupportRequest extends Document {
   userId?: Types.ObjectId;
   referenceCodeHash: string;
@@ -31,6 +36,7 @@ export interface ISupportRequest extends Document {
   assignedTo?: Types.ObjectId;
   status: SupportRequestStatus;
   updates: IRequestUpdate[];
+  notes: IRequestNote[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -43,6 +49,14 @@ const requestUpdateSchema = new Schema<IRequestUpdate>(
     createdAt: { type: Date, default: Date.now },
   },
   { _id: false },
+);
+
+const requestNoteSchema = new Schema<IRequestNote>(
+  {
+    text: { type: String, required: true, trim: true, maxlength: 1000 },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { timestamps: false },
 );
 
 const supportRequestSchema = new Schema<ISupportRequest>(
@@ -67,6 +81,7 @@ const supportRequestSchema = new Schema<ISupportRequest>(
       default: 'submitted',
     },
     updates: { type: [requestUpdateSchema], default: [] },
+    notes: { type: [requestNoteSchema], default: [] },
   },
   { timestamps: true },
 );
