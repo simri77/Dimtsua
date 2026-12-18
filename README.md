@@ -211,3 +211,5 @@ Examples:
 - `test(requests): verify consentToShare referral guard`
 
 > **Security Note for Teammates:** Never commit real `MONGODB_URI` credentials or `JWT_*` secrets into `README.md` or `.env.example`. Put them only in your local gitignored `backend/.env` file (copied from `backend/.env.example`).
+
+
